@@ -1,5 +1,6 @@
 import { $, $$, root } from './dom';
 import { previewSound, settings, updateSettings } from './preferences';
+import { canFullscreen, keepFullscreen, toggleFullscreen } from './fullscreen';
 import './theme';
 
 /** What the header and panels need to know about the page they sit on. */
@@ -58,14 +59,27 @@ export function initShell(page: Host): void {
   });
   $('#artwork-toggle').addEventListener('click', () => updateSettings({ artwork: !settings.artwork }));
   const fullscreen = $('#fullscreen');
-  fullscreen.hidden = !document.fullscreenEnabled;
-  fullscreen.addEventListener('click', () => void (document.fullscreenElement ? document.exitFullscreen() : root.requestFullscreen()));
+  fullscreen.hidden = !canFullscreen();
+  fullscreen.addEventListener('click', toggleFullscreen);
+  keepFullscreen(() => {
+    closeMenu();
+    host.beforeOpen?.();
+  });
   // After a mouse click, hand the keyboard back so that typing and Tab carry on. Keyboard users keep their place.
   for (const id of ['#sound', '#artwork-toggle', '#fullscreen']) {
     $(id).addEventListener('click', (event) => event.detail && !touch && host.refocus?.(false));
   }
   document.addEventListener('pointermove', wakeCursor, { passive: true });
+
+  // Decoration waits until the page is ready to use.
+  const later = window.requestIdleCallback ?? ((task: () => void) => setTimeout(task, 400));
+  later(() => void loadScene().then(({ startScene }) => startScene(), () => undefined));
 }
+
+const loadScene = () => import('./scene');
+
+/** The theme's shapes burst past when a run ends. */
+export const celebrate = (record: boolean): void => void loadScene().then((scene) => scene.celebrate(record), () => undefined);
 
 /** Focus mode: the page dims everything but the text while this is on. */
 export function setRunning(running: boolean): void {

@@ -1,4 +1,5 @@
 ---
+import Icon from './Icon.astro';
 interface Props { daily?: boolean }
 const { daily = false } = Astro.props;
 const details = [
@@ -12,32 +13,26 @@ const bars = [['missed-keys', 'most missed keys'], ['slow-keys', 'slowest keys']
     <div><dt class="text-sm text-muted">wpm</dt><dd class="font-sans text-6xl leading-tight font-extrabold text-accent md:text-7xl" data-result="wpm"></dd><dd class="text-sm text-muted" data-delta="wpm"></dd><dd class="text-sm text-muted" id="best" hidden></dd></div>
     <div><dt class="text-sm text-muted">accuracy</dt><dd class="font-sans text-6xl leading-tight font-extrabold md:text-7xl" data-result="accuracy"></dd><dd class="text-sm text-muted" data-delta="accuracy"></dd></div>
   </dl>
-  <div class="mt-6 flex flex-wrap gap-x-8 gap-y-2 text-[0.94rem]">
-    <button type="button" class="text-action" id="next" hidden={daily}>next passage</button>
-    <button type="button" class="text-action" id="again">{daily ? 'try again' : 'same passage again'}</button>
-    <button type="button" class="text-action" id="copy-result">copy result</button>
-    <span class="flex items-baseline gap-3">
-      <button type="button" class="text-action" id="save-card">save image</button>
-      <select class="option field-sizing-content text-sm text-muted" id="card-format" aria-label="Image shape"><option>square</option><option>story</option><option>wide</option></select>
+  <div class="next-steps">
+    <button type="button" class="step step-main" id={daily ? 'again' : 'next'}>
+      <span><strong>{daily ? 'Try again' : 'Next test'}</strong><small id="goal"></small></span>
+      <kbd>enter</kbd><Icon name="arrow" />
+    </button>
+    <button type="button" class="step" id="fix-keys" hidden>
+      <Icon name="target" /><span><strong id="fix-title">Fix your weak keys</strong><small id="fix-note"></small></span>
+    </button>
+    {!daily && <button type="button" class="step" id="again"><Icon name="restart" /><span><strong>Same text again</strong><small>beat this run</small></span></button>}
+  </div>
+  <div class="share-tools">
+    <button type="button" id="copy-result"><Icon name="copy" /><span>copy result</span></button>
+    <span class="flex items-center gap-2">
+      <button type="button" id="save-card"><Icon name="image" /><span>save image</span></button>
+      <select class="option field-sizing-content text-muted" id="card-format" aria-label="Image shape"><option>square</option><option>story</option><option>wide</option></select>
     </span>
+    <a href="/my-results"><Icon name="chart" /><span>my results</span></a>
   </div>
 
   <div id="report" hidden>
-    <section class="report-part" id="suggestion" aria-labelledby="suggestion-title">
-      <h2 id="suggestion-title">practise next</h2>
-      <p class="mt-1 text-sm text-muted" id="suggestion-reason"></p>
-      <p class="mt-2 text-sm" id="suggestion-progress" hidden></p>
-      <div class="mt-5 grid gap-x-10 gap-y-7 md:grid-cols-2">
-        {[['paragraph', 'paragraph', 'start this paragraph'], ['drill', 'word drill', 'start this drill']].map(([id, title, action]) => (
-          <div data-exercise={id}>
-            <h3 class="text-sm text-muted">{title}</h3>
-            <p class="exercise-text mt-2"></p>
-            <button type="button" class:list={['text-action mt-2 text-[0.94rem]', id === 'paragraph' && 'text-accent']}>{action}</button>
-          </div>
-        ))}
-      </div>
-    </section>
-
     <section class="report-part" id="timeline" aria-labelledby="timeline-title">
       <h2 id="timeline-title">speed and mistakes over time</h2>
       <p class="mt-1 text-sm text-muted">Raw wpm, averaged over neighbouring moments. Bars underneath count mistakes.</p>
@@ -64,6 +59,22 @@ const bars = [['missed-keys', 'most missed keys'], ['slow-keys', 'slowest keys']
     <section class="report-part" id="trouble" aria-labelledby="trouble-title">
       <h2 id="trouble-title">words that tripped you up</h2>
       <ul class="mt-3 grid gap-x-10 md:grid-cols-2"></ul>
+    </section>
+
+    <section class="report-part" id="suggestion" aria-labelledby="suggestion-title">
+      <h2 id="suggestion-title">suggested for you</h2>
+      <p class="mt-1 text-sm text-muted" id="suggestion-reason"></p>
+      <p class="mt-2 text-sm" id="suggestion-progress" hidden></p>
+      <div class="mt-5 grid gap-x-10 gap-y-7 md:grid-cols-2">
+        {[['paragraph', 'suggested paragraph', 'start this paragraph'], ['drill', 'word drill', 'start this drill']].map(([id, title, action]) => (
+          <div data-exercise={id}>
+            <h3 class="text-sm text-muted">{title}</h3>
+            <p class="exercise-count mt-1 text-sm text-accent"></p>
+            <p class="exercise-text mt-2"></p>
+            <button type="button" class:list={['text-action mt-2 text-[0.94rem]', id === 'paragraph' && 'text-accent']}>{action}</button>
+          </div>
+        ))}
+      </div>
     </section>
   </div>
 

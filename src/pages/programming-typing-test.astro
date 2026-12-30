@@ -1,5 +1,6 @@
 ---
 import Frame from '../components/Frame.astro';
+import LanguageIcon from '../components/LanguageIcon.astro';
 import MorePages from '../components/MorePages.astro';
 import { CODE_LANGUAGES, languagePath, snippetsFor } from '../config/languages';
 import { DEFAULT_THEME_ID, findTheme } from '../config/themes';
@@ -8,7 +9,7 @@ import MainLayout from '../layouts/MainLayout.astro';
 const theme = findTheme(DEFAULT_THEME_ID)!;
 ---
 <MainLayout
-  title="Programming typing test: practise typing code | keytempo"
+  title="Programming typing test: practise typing code | TypingTurbo"
   description={`Typing practice for programmers in ${CODE_LANGUAGES.length} languages, including Python, JavaScript, Java, C++, SQL and Git. Real code with brackets and symbols. No account.`}
   theme={theme}
   canonical="/programming-typing-test"
@@ -17,9 +18,9 @@ const theme = findTheme(DEFAULT_THEME_ID)!;
   <Frame theme={theme} scroll>
     <h1 class="page-title">Programming typing test</h1>
     <p class="lede">Pick a language and type real code. Line breaks and symbols count; indentation is filled in for you, as an editor would.</p>
-    <ul class="link-list mt-9">
+    <ul class="link-list with-icons mt-9">
       {CODE_LANGUAGES.map(({ id, name, tagline }) => (
-        <li><a href={languagePath(id)}><strong>{name}</strong><span>{tagline}</span></a></li>
+        <li><a href={languagePath(id)}><LanguageIcon id={id} /><strong>{name}</strong><span>{tagline}</span></a></li>
       ))}
     </ul>
     <section class="below">

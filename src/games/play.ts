@@ -4,11 +4,15 @@ import sentences from '../data/passages/english.json';
 import { toWords } from '../engine/PassageSource';
 import { $, root } from '../scripts/dom';
 import { playKey } from '../scripts/preferences';
-import { closeMenu, initShell, setRunning } from '../scripts/shell';
+import { addRun } from '../scripts/history';
+import { celebrate, closeMenu, initShell, setRunning } from '../scripts/shell';
 import { readSaved, save } from '../scripts/storage';
+import { Effects } from './fx';
 import type { Game, StartGame } from './game';
 
 const GAMES: Record<string, () => Promise<{ start: StartGame }>> = {
+  'bubble-pop': () => import('./bubble-pop'),
+  'bubble-blow': () => import('./bubble-blow'),
   'falling-words': () => import('./falling-words'),
   'type-race': () => import('./type-race'),
   'time-bank': () => import('./time-bank'),
@@ -32,6 +36,7 @@ const SENTINEL = ' ';
 const SETTLE = 700;
 
 const { start } = await GAMES[id]();
+const fx = new Effects($('#arena'));
 let state: State = 'ready';
 let game: Game | undefined;
 let best = readSaved().bests[gameKey(id)] ?? 0;
@@ -54,6 +59,7 @@ function show(next: State): void {
 
 function begin(): void {
   played = 0;
+  fx.reset();
   field.replaceChildren();
   show('playing');
   resumedAt = performance.now();
@@ -79,6 +85,7 @@ function begin(): void {
     },
     sound: playKey,
     over,
+    fx,
   });
   resume();
 }
@@ -110,8 +117,8 @@ function pause(): void {
 function over(score: number, note: string): void {
   if (state !== 'playing') return;
   endedAt = performance.now();
+  played = clock();
   const record = score > best;
-  $('#final-score').textContent = String(score);
   $('#final-note').textContent = note;
   $('#final-best').textContent = !score ? '' : record ? (best ? `new best, up from ${best}` : 'your first score to beat') : `your best: ${best}`;
   if (record) {
@@ -119,7 +126,22 @@ function over(score: number, note: string): void {
     save((saved) => (saved.bests[gameKey(id)] = Math.max(score, saved.bests[gameKey(id)] ?? 0)));
   }
   show('over');
+  countUp(score);
+  if (record) celebrate(true);
+  if (score) addRun({ kind: 'game', name: section.dataset.name!, score, unit: section.dataset.unit!, seconds: Math.round(played / 1000) });
   live.textContent = `Game over. ${score} ${section.dataset.unit}. ${note}`;
+}
+
+/** The score climbs to its value. The spoken result below never waits for it. */
+function countUp(score: number): void {
+  const label = $('#final-score');
+  const from = performance.now();
+  const step = (now: number): void => {
+    const t = root.dataset.motion === 'reduced' ? 1 : Math.min(1, Math.max(0, now - from) / 600);
+    label.textContent = String(Math.round(score * (1 - (1 - t) ** 3)));
+    if (t < 1 && state === 'over') requestAnimationFrame(step);
+  };
+  step(from);
 }
 
 function advance(): void {

@@ -1,3 +1,4 @@
+import { Combo } from './fx';
 import { element, Letters, percent, pickWord, plural, shake, type StartGame } from './game';
 
 interface Falling {
@@ -10,8 +11,10 @@ interface Falling {
 
 const WORDS_PER_LEVEL = 8;
 
-export const start: StartGame = ({ field, words, hud, sound, over }) => {
+export const start: StartGame = ({ field, words, hud, sound, over, fx }) => {
+  const combo = new Combo();
   const sky = element('div', 'sky', field);
+  const cannon = element('div', 'cannon', field);
   let falling: Falling[] = [];
   let target: Falling | undefined;
   let score = 0;
@@ -21,7 +24,7 @@ export const start: StartGame = ({ field, words, hud, sound, over }) => {
   let hits = 0;
   let untilNext = 0;
   const level = () => 1 + Math.floor(cleared / WORDS_PER_LEVEL);
-  const show = () => hud([['score', String(score)], ['level', String(level())], ['lives', String(lives)]]);
+  const show = () => hud([['score', String(score)], ['level', String(level())], ['combo', `\u00d7${combo.times}`], ['lives', String(lives)]]);
 
   function drop(): void {
     // No two words on screen share a first letter, so the first key always says which one is meant.
@@ -58,11 +61,27 @@ export const start: StartGame = ({ field, words, hud, sound, over }) => {
       }
       const ok = target?.letters.text[target.typed] === character;
       sound(ok);
-      if (!target || !ok) return shake(target?.node ?? sky);
+      if (!target || !ok) {
+        combo.drop();
+        show();
+        return shake(target?.letters.node ?? sky);
+      }
+      // Every right key is a shot from the ground.
+      const spot = fx.at(target.node);
+      const base = { x: sky.clientWidth / 2, y: sky.clientHeight };
+      cannon.style.transform = `rotate(${Math.atan2(spot.x - base.x, base.y - spot.y)}rad)`;
+      fx.beam(base, spot);
+      fx.burst(spot, 4, 'accent', 0.5);
       hits++;
       target.letters.mark(++target.typed);
       if (target.typed < target.letters.text.length) return;
-      score += target.typed * level();
+      const up = combo.hit();
+      const points = target.typed * level() * combo.times;
+      score += points;
+      fx.burst(spot, 26);
+      fx.ring(spot, 10, 70);
+      fx.label(spot, `+${points}`);
+      if (up) fx.label({ x: spot.x, y: spot.y + 34 }, `combo \u00d7${combo.times}`, 'fg', 22);
       cleared++;
       falling = falling.filter((word) => word !== target);
       const { node } = target;
@@ -82,12 +101,15 @@ export const start: StartGame = ({ field, words, hud, sound, over }) => {
       for (const word of [...falling]) {
         word.height += speed * seconds;
         word.node.style.transform = `translateY(${word.height * (sky.clientHeight - word.node.offsetHeight)}px)`;
+        word.node.toggleAttribute('data-danger', word.height > 0.75);
         if (word.height < 1) continue;
+        fx.burst(fx.at(word.node), 22, 'error');
+        fx.jolt(12);
+        combo.drop();
         if (word === target) release();
         falling = falling.filter((other) => other !== word);
         word.node.remove();
         lives--;
-        shake(sky);
         show();
         if (!lives) return over(score, `${plural(cleared, 'word')} cleared, level ${level()}, ${percent(hits, keys)} of keys right.`);
       }

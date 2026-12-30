@@ -1,3 +1,5 @@
+import type { Effects } from './fx';
+
 /** What a game may use. The harness in play.ts owns input, pausing, scores and the screens around the game. */
 export interface Table {
   /** Empty when the game starts. Everything the game draws goes in here. */
@@ -14,6 +16,8 @@ export interface Table {
   /** Key sound for a right or a wrong key. */
   sound: (ok: boolean) => void;
   over: (score: number, note: string) => void;
+  /** Particles, rings and labels over the field. */
+  fx: Effects;
 }
 
 export interface Game {

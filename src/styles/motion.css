@@ -1,0 +1,40 @@
+/* Theme shapes: over the artwork, and past the reader when a run ends. */
+.scene { position: absolute; inset: 0 0 0 auto; width: 64vw; height: 100%; mask-image: linear-gradient(90deg, transparent, #000 45%); }
+.celebration { position: fixed; inset: 0; z-index: 25; width: 100%; height: 100%; pointer-events: none; }
+@media (max-width: 1023px) { .scene { width: 100%; opacity: 0.6; mask-image: none; } }
+
+/* The page shown while the site stays in full screen. */
+.page-frame { position: fixed; inset: 0; z-index: 50; width: 100%; height: 100%; border: 0; opacity: 0; }
+[data-framed] .page-frame { opacity: 1; transition: opacity 0.25s ease; }
+[data-framed] body > :not(.page-frame) { display: none !important; }
+
+/* Results turn into place one after another, as if on hinges. */
+#results dl:first-child { perspective: 900px; }
+#results dl:first-child > div { animation: hinge 0.7s cubic-bezier(0.2, 0.9, 0.25, 1.1) backwards; transform-origin: 50% 100%; }
+#results dl:first-child > div + div { animation-delay: 0.12s; }
+#results > :not(:first-child) { animation: rise 0.5s ease-out 0.3s backwards; }
+@keyframes hinge { from { opacity: 0; transform: rotateX(-88deg) translateY(1.5rem); } }
+@keyframes rise { from { opacity: 0; transform: translateY(1.2rem); } }
+.chart .line { animation: draw 1.1s ease-out; }
+.chart .area { animation: appear 1.2s ease-out; }
+@keyframes draw { from { stroke-dasharray: 1; stroke-dashoffset: 1; } to { stroke-dasharray: 1; stroke-dashoffset: 0; } }
+@keyframes appear { from { opacity: 0; } }
+
+/* Moving between pages: the shared frame stays, the column turns over. */
+@view-transition { navigation: auto; }
+.stage-column { view-transition-name: column; }
+::view-transition-group(*) { animation-duration: 0.28s; }
+::view-transition-old(column) { animation: leave 0.16s ease-in both; }
+::view-transition-new(column) { animation: enter 0.28s ease-out both; }
+@keyframes leave { to { opacity: 0; transform: translateX(-1.5rem); } }
+@keyframes enter { from { opacity: 0; transform: perspective(1000px) rotateY(9deg) translateX(2rem); } }
+@media (prefers-reduced-motion: reduce) { @view-transition { navigation: none; } }
+
+.run-figures { display: flex; flex-wrap: wrap; gap: 1.2rem 2.6rem; margin-top: 1.6rem; }
+.run-figures dt { font-size: 0.78rem; color: var(--muted); }
+.run-figures dd { font-family: var(--font-sans); font-size: 2rem; font-weight: 800; line-height: 1.3; }
+.run-table { width: 100%; margin-top: 0.8rem; font-size: 0.86rem; font-variant-numeric: tabular-nums; }
+.run-table th { color: var(--muted); font-weight: 400; text-align: left; }
+.run-table :is(th, td) { padding: 0.5rem 1rem 0.5rem 0; border-bottom: 1px solid var(--color-line); }
+.run-table[data-game] :is(th, td):nth-child(n + 4) { display: none; }
+@media (max-width: 767px) { .run-table :is(th, td):nth-child(5) { display: none; } }

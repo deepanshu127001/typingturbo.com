@@ -1,5 +1,5 @@
 export const SITE = {
-  name: 'keytempo',
+  name: 'TypingTurbo',
   /** Used for canonical URLs. Change this one value if the production domain differs. */
   url: 'https://typingturbo.com',
 };

@@ -70,6 +70,7 @@ function renderSuggestion({ analysis, exercises, practised }: Report): void {
   for (const id of ['paragraph', 'drill'] as const) {
     const block = $(`[data-exercise=${id}]`);
     block.hidden = !exercises[id].length;
+    $('.exercise-count', block).textContent = tallies(exercises[id].join(' '), targets);
     $('.exercise-text', block).replaceChildren(...highlight(exercises[id].join(' '), targets));
   }
 }
@@ -93,6 +94,12 @@ function describeProgress({ targets, before }: NonNullable<Report['practised']>,
     return [`${name(key)} missed ${was.mistakes} of ${was.attempts} before, ${is.mistakes} of ${is.attempts} now`];
   });
   return parts.length ? `After that exercise: ${parts.join('; ')}.` : '';
+}
+
+/** Shows that an exercise really holds what it promises, such as "l 43 times, e 67 times". */
+function tallies(text: string, { keys, pairs }: Targets): string {
+  const lower = text.toLowerCase();
+  return [...keys, ...pairs].map((part) => [part, lower.split(part).length - 1] as const).filter(([, times]) => times).map(([part, times]) => `${name(part)} ${times === 1 ? 'once' : `${times} times`}`).join(', ');
 }
 
 /** Underlines the letters an exercise was chosen for. */
@@ -131,7 +138,7 @@ function renderTimeline(): void {
   const points = timeline.map((m) => `${middle(m)},${y(m.smooth)}`);
   picture.append(svg('path', { class: 'area', d: `M${middle(timeline[0])},${base}L${points.join('L')}L${middle(timeline.at(-1)!)},${base}Z` }));
   picture.append(svg('line', { class: 'average', x1: MARGIN.left, x2: right, y1: y(raw), y2: y(raw) }));
-  picture.append(svg('path', { class: 'line', d: `M${points.join('L')}` }));
+  picture.append(svg('path', { class: 'line', pathLength: 1, d: `M${points.join('L')}` }));
   // Written near the baseline, where neither the line nor the average normally runs.
   picture.append(label(`dashed: average ${Math.round(raw)}`, right, base - 8, 'end'));
 

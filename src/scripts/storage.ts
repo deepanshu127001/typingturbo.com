@@ -1,7 +1,7 @@
-import { cleanSettings, STORAGE_KEY, type Settings } from '../config/settings';
+import { cleanSettings, HISTORY_KEY, STORAGE_KEY, type Settings } from '../config/settings';
 import type { DailyResult } from '../engine/Daily';
 
-/** Everything the site remembers. It lives in this browser only and is never sent anywhere. */
+/** Everything the site remembers, apart from the list of finished runs in history.ts. It lives in this browser only and is never sent anywhere. */
 interface Saved {
   /** Only what the user changed, so new defaults still reach everyone else. */
   settings: Partial<Settings>;
@@ -48,6 +48,7 @@ export function save(change: (saved: Saved) => void): void {
 export function clearSaved(): boolean {
   try {
     localStorage.removeItem(STORAGE_KEY);
+    localStorage.removeItem(HISTORY_KEY);
     return true;
   } catch {
     return false;

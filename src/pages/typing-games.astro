@@ -1,5 +1,6 @@
 ---
 import Frame from '../components/Frame.astro';
+import GameIcon from '../components/GameIcon.astro';
 import MorePages from '../components/MorePages.astro';
 import { GAMES, gameKey, gamePath } from '../config/games';
 import { DEFAULT_THEME_ID, findTheme } from '../config/themes';
@@ -7,18 +8,18 @@ import MainLayout from '../layouts/MainLayout.astro';
 const theme = findTheme(DEFAULT_THEME_ID)!;
 ---
 <MainLayout
-  title="Typing games: six free games for speed and accuracy | keytempo"
-  description="Play free typing games in your browser: falling words, a type race, time bank, key reflex, one mistake and word memory. No download, no account."
+  title="Typing games: free bubble, race and word games | TypingTurbo"
+  description="Play free typing games in your browser: bubble pop, falling words, a type race, key reflex, word memory and more. No download, no account."
   theme={theme}
   canonical="/typing-games"
   trail={[['Typing games', '/typing-games']]}
 >
   <Frame theme={theme} scroll>
     <h1 class="page-title">Typing games</h1>
-    <p class="lede">Six short games, each built around one typing skill. They all work with a keyboard or a phone.</p>
-    <ul class="link-list mt-9">
+    <p class="lede">{GAMES.length} short games, each built around one typing skill. They all work with a keyboard or a phone.</p>
+    <ul class="link-list with-icons mt-9">
       {GAMES.map(({ id, name, tagline, unit }) => (
-        <li><a href={gamePath(id)}><strong>{name}</strong><span>{tagline}</span><em data-best={gameKey(id)} data-unit={unit} hidden></em></a></li>
+        <li><a href={gamePath(id)}><GameIcon id={id} /><strong>{name}</strong><span>{tagline}</span><em data-best={gameKey(id)} data-unit={unit} hidden></em></a></li>
       ))}
     </ul>
     <section class="below">

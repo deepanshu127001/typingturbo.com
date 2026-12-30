@@ -4,6 +4,6 @@ import { DEFAULT_THEME_ID, findTheme, THEMES } from '../config/themes';
 import MainLayout from '../layouts/MainLayout.astro';
 const theme = findTheme(DEFAULT_THEME_ID)!;
 ---
-<MainLayout title="keytempo: a quiet, cinematic typing test" description={`Start typing and see your speed and accuracy. ${THEMES.length} illustrated themes, no account, no tracking.`} theme={theme} canonical="/">
+<MainLayout title="TypingTurbo: a quiet, cinematic typing test" description={`Start typing and see your speed and accuracy. ${THEMES.length} illustrated themes, no account, no tracking.`} theme={theme} canonical="/">
   <Stage theme={theme} />
 </MainLayout>

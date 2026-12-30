@@ -1,9 +1,11 @@
+import { Combo } from './fx';
 import { element, pick, shake, type StartGame } from './game';
 
 const ROWS = ['qwertyuiop', 'asdfghjkl', 'zxcvbnm'];
 const SECONDS = 45;
 
-export const start: StartGame = ({ field, hud, sound, over, clock }) => {
+export const start: StartGame = ({ field, hud, sound, over, clock, fx }) => {
+  const combo = new Combo();
   const board = element('div', 'keyboard reflex', field);
   const keys = new Map<string, HTMLElement>();
   ROWS.forEach((row, i) => {
@@ -37,6 +39,7 @@ export const start: StartGame = ({ field, hud, sound, over, clock }) => {
       sound(ok);
       if (!ok) {
         misses++;
+        combo.drop();
         const wrong = keys.get(character);
         if (wrong) shake(wrong);
         return;
@@ -45,6 +48,12 @@ export const start: StartGame = ({ field, hud, sound, over, clock }) => {
       times.set(lit, [...(times.get(lit) ?? []), took]);
       reaction.textContent = `${Math.round(took)} ms`;
       hits++;
+      const spot = fx.at(keys.get(lit)!);
+      fx.burst(spot, 14);
+      fx.ring(spot, 18, took < 450 ? 90 : 50);
+      if (took < 450) fx.label(spot, 'fast', 'fg', 18);
+      combo.hit();
+      if (combo.count % 10 === 0) fx.label({ x: board.clientWidth / 2, y: board.offsetTop - 6 }, `${combo.count} in a row`, 'accent', 28);
       light();
     },
     frame() {

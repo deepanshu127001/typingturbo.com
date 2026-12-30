@@ -4,6 +4,7 @@
 @import './report.css';
 @import './pages.css';
 @import './games.css';
+@import './motion.css';
 
 @theme inline {
   --color-bg: var(--bg);

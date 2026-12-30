@@ -1,5 +1,6 @@
 ---
 import Frame from '../../components/Frame.astro';
+import GameIcon from '../../components/GameIcon.astro';
 import MorePages from '../../components/MorePages.astro';
 import { GAMES, gamePath, type GameInfo } from '../../config/games';
 import { DEFAULT_THEME_ID, findTheme } from '../../config/themes';
@@ -12,7 +13,7 @@ const { game } = Astro.props;
 const theme = findTheme(DEFAULT_THEME_ID)!;
 ---
 <MainLayout
-  title={`${game.name}: free typing game | keytempo`}
+  title={`${game.name}: free typing game | TypingTurbo`}
   description={game.description}
   theme={theme}
   canonical={gamePath(game.id)}
@@ -21,19 +22,19 @@ const theme = findTheme(DEFAULT_THEME_ID)!;
   <Frame theme={theme} scroll>
     <div class="first-screen">
       <h1 class="page-title chrome chrome-hide">{game.name}</h1>
-      <section class="game" id="game" data-game={game.id} data-unit={game.unit} data-state="ready" aria-label={`${game.name} game`}>
+      <section class="game" id="game" data-game={game.id} data-name={game.name} data-unit={game.unit} data-state="ready" aria-label={`${game.name} game`}>
         <dl class="hud" id="hud" aria-hidden="true"></dl>
         <div class="arena" id="arena">
           <div class="field-of-play" id="field" aria-hidden="true"></div>
           <div class="cover" id="cover">
-            <div id="cover-ready"><p class="cover-text">{game.intro}</p></div>
+            <div id="cover-ready"><div class="cover-icon"><GameIcon id={game.id} /></div><p class="cover-text">{game.intro}</p></div>
             <div id="cover-over" hidden>
               <p class="cover-score"><strong id="final-score"></strong> <span>{game.unit}</span></p>
               <p class="cover-text" id="final-note"></p>
               <p class="mt-1 text-sm text-muted" id="final-best"></p>
             </div>
             <div id="cover-paused" hidden><p class="cover-text">Paused</p></div>
-            <button type="button" class="text-action mt-6 text-lg text-accent" id="play">play</button>
+            <button type="button" class="step step-main mt-6 font-sans text-lg font-extrabold" id="play">play</button>
             <p class="mt-3 text-sm text-muted" id="play-hint">or press space</p>
           </div>
           <textarea id="game-input" class="absolute inset-0 -z-10 resize-none text-base opacity-0" rows="1" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false" data-gramm="false" aria-label={`Type here to play ${game.name}`} tabindex="-1"></textarea>
@@ -50,8 +51,8 @@ const theme = findTheme(DEFAULT_THEME_ID)!;
     </section>
     <nav class="below" aria-label="Other games">
       <h2>other games</h2>
-      <ul class="link-list">
-        {GAMES.filter((g) => g.id !== game.id).map((g) => <li><a href={gamePath(g.id)}><strong>{g.name}</strong><span>{g.tagline}</span></a></li>)}
+      <ul class="link-list with-icons">
+        {GAMES.filter((g) => g.id !== game.id).map((g) => <li><a href={gamePath(g.id)}><GameIcon id={g.id} /><strong>{g.name}</strong><span>{g.tagline}</span></a></li>)}
       </ul>
     </nav>
     <MorePages />

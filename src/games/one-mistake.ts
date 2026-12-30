@@ -1,7 +1,8 @@
 import { element, pickWord, type StartGame } from './game';
 
-export const start: StartGame = ({ field, words, hud, sound, over, clock }) => {
+export const start: StartGame = ({ field, words, hud, sound, over, clock, fx }) => {
   const line = element('p', 'ribbon', element('div', 'ribbon-window', field));
+  const strip = line.parentElement!;
   const recent: string[] = [];
   let text = '';
   const spans: HTMLElement[] = [];
@@ -33,6 +34,8 @@ export const start: StartGame = ({ field, words, hud, sound, over, clock }) => {
       const ok = character === wanted;
       sound(ok);
       if (!ok) {
+        fx.burst({ x: strip.clientWidth * 0.3, y: fx.at(strip).y }, 50, 'error', 1.8);
+        fx.jolt(16);
         const from = text.lastIndexOf(' ', typed - 1) + 1;
         const word = text.slice(from, text.indexOf(' ', from));
         const name = (key: string) => (key === ' ' ? 'space' : `\u201c${key}\u201d`);
@@ -42,6 +45,14 @@ export const start: StartGame = ({ field, words, hud, sound, over, clock }) => {
       typed++;
       if (wanted === ' ') {
         complete++;
+        const spot = { x: strip.clientWidth * 0.3, y: fx.at(strip).y };
+        fx.burst(spot, 8 + Math.min(20, complete / 2));
+        // The glow behind the line grows with the run.
+        strip.style.setProperty('--heat', String(Math.min(1, complete / 40)));
+        if (complete % 10 === 0) {
+          fx.ring(spot, 20, 220);
+          fx.label({ x: spot.x, y: spot.y - 44 }, `${complete} words clean`, 'fg', 30);
+        }
         extend();
       }
       spans[typed].className = 'next';

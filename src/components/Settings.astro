@@ -20,6 +20,7 @@ const heading = 'mt-8 mb-2 font-sans text-base font-bold first:mt-0';
       <h3 class={heading}>Artwork and focus</h3>
       <label class={row}>Show artwork <input type="checkbox" class="switch" name="artwork" checked={d.artwork} /></label>
       <label class={row}>Artwork opacity <span class="flex w-56 items-center gap-4"><input type="range" name="artworkOpacity" min="10" max="100" step="5" value={d.artworkOpacity} /><output class="w-10 text-right text-muted"></output></span></label>
+      <label class={row}><span>Theme animations <span class="block text-sm text-muted">Drifting shapes, and a burst when a test ends</span></span> <input type="checkbox" class="switch" name="animations" checked={d.animations} /></label>
       <label class={row}>Always stay in focus mode <input type="checkbox" class="switch" name="alwaysFocus" checked={d.alwaysFocus} /></label>
       <label class={row}>Reduce motion <input type="checkbox" class="switch" name="reducedMotion" checked={d.reducedMotion} /></label>
 
@@ -40,7 +41,7 @@ const heading = 'mt-8 mb-2 font-sans text-base font-bold first:mt-0';
       <label class={row}>Error sound <input type="checkbox" class="switch" name="errorSound" checked={d.errorSound} /></label>
 
       <h3 class={heading}>Your data</h3>
-      <p class="text-sm text-muted">Your settings, theme, test and best scores are saved in this browser only. They are never sent anywhere.</p>
+      <p class="text-sm text-muted">Your settings, theme, best scores and <a class="underline" href="/my-results">all your results</a> are saved in this browser only. They are never sent anywhere.</p>
       <button type="button" class="text-action mt-2 text-[0.94rem]" id="clear-data">clear my data</button>
     </div>
   </form>

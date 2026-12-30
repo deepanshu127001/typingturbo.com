@@ -12,11 +12,27 @@ export interface GameInfo {
 
 export const GAMES: GameInfo[] = [
   {
+    id: 'bubble-pop', name: 'Bubble pop', tagline: 'pop one, start a chain reaction',
+    description: 'Type the words inside rising bubbles to pop them and set off chain reactions. A free bubble typing game with combos and special bubbles.',
+    unit: 'points',
+    intro: 'Bubbles float up with words inside. Type a word to pop its bubble, and every bubble it touches goes too.',
+    rules: ['The first letter you type aims at the highest bubble that starts with it. You can also click a bubble to aim at it.', 'A pop spreads to touching bubbles, and each one in the chain is worth more than the last.', 'Dashed bubbles slow everything down for five seconds. Double-ringed ones blast everything around them.', 'Five words without a wrong key raise the combo, up to five times the points.', 'Three bubbles at the top end the game.'],
+    trains: 'Choosing well at speed. The best word is often not the nearest one, so you learn to look around while you type.',
+  },
+  {
+    id: 'bubble-blow', name: 'Bubble blow', tagline: 'wait for the points, not too long',
+    description: 'Letter bubbles swell until they burst. Hit the key late for more points, but not too late. A free letter bubble typing game.',
+    unit: 'points',
+    intro: 'Each bubble holds one letter and keeps growing. Press its key before it bursts. The bigger it is, the more it pays.',
+    rules: ['A small bubble pays one point, a full one ten.', 'A bubble that shakes is about to burst. Popping it then counts as just in time.', 'Five hits in a row raise the combo. A wrong key resets it.', 'Five burst bubbles end the game.'],
+    trains: 'Single keys on demand. You keep several letters in view and choose when to strike, which builds calm as well as reach.',
+  },
+  {
     id: 'falling-words', name: 'Falling words', tagline: 'clear the sky before anything lands',
     description: 'Type falling words before they reach the ground. Three lives, rising speed, no account. A free typing game that runs in your browser.',
     unit: 'points',
     intro: 'Words drift down the screen. Type one to clear it before it lands.',
-    rules: ['The first letter you type picks the lowest word that starts with it. Finish that word before starting another.', 'Backspace lets go of a word so you can switch to a more urgent one.', 'Each letter of a cleared word scores one point, multiplied by the level. The level rises every eight words.', 'Three words on the ground end the game.'],
+    rules: ['The first letter you type picks the lowest word that starts with it. Finish that word before starting another.', 'Backspace lets go of a word so you can switch to a more urgent one.', 'Each letter of a cleared word scores one point, multiplied by the level and your combo. The level rises every eight words, the combo every five without a wrong key.', 'Three words on the ground end the game.'],
     trains: 'Reading ahead. You have to choose the next word while your fingers finish the current one, which is what keeps fast typists from pausing between words.',
   },
   {

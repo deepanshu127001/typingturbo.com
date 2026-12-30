@@ -9,6 +9,8 @@ export type SoundChoice = SoundProfile | 'theme';
 export interface Settings {
   artwork: boolean;
   artworkOpacity: number;
+  /** Shapes drifting over the artwork, and the burst when a run ends. */
+  animations: boolean;
   alwaysFocus: boolean;
   /** When off, nothing typed can be erased, so mistakes stay. */
   backspace: boolean;
@@ -29,6 +31,7 @@ export interface Settings {
 export const DEFAULT_SETTINGS: Readonly<Settings> = {
   artwork: true,
   artworkOpacity: 100,
+  animations: true,
   alwaysFocus: false,
   backspace: true,
   liveStats: false,
@@ -92,8 +95,10 @@ export const SOUND_GROUPS: { label: string; sounds: { id: SoundProfile; label: s
 
 export const SOUND_PROFILES = SOUND_GROUPS.flatMap((group) => group.sounds);
 
-/** The one localStorage entry the site uses. */
+/** Named after the site's first name; renaming them would lose what visitors have saved.
+ *  The two localStorage entries the site uses: choices and best scores, and every finished run. */
 export const STORAGE_KEY = 'keytempo';
+export const HISTORY_KEY = 'keytempo-history';
 
 const LIMITS: Partial<Record<keyof Settings, [number, number]>> = {
   artworkOpacity: [10, 100], fontSize: [20, 44], lineHeight: [1.4, 2], volume: [5, 100],

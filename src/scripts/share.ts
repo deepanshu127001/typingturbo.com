@@ -97,5 +97,5 @@ function drawWordmark(c: CanvasRenderingContext2D, x: number, y: number, size: n
   c.stroke();
   c.font = `800 ${size}px Manrope`;
   c.fillStyle = colour;
-  c.fillText('keytempo', x + size * 1.6, y + size * 0.74);
+  c.fillText('TypingTurbo', x + size * 1.6, y + size * 0.74);
 }

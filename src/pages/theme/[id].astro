@@ -8,6 +8,6 @@ export function getStaticPaths() {
 interface Props { theme: Theme }
 const { theme } = Astro.props;
 ---
-<MainLayout title={`${theme.name} typing theme | keytempo`} description={`Take a typing test in the ${theme.name} theme on keytempo. No account, no tracking.`} theme={theme} canonical={`/theme/${theme.id}`}>
+<MainLayout title={`${theme.name} typing theme | TypingTurbo`} description={`Take a typing test in the ${theme.name} theme on TypingTurbo. No account, no tracking.`} theme={theme} canonical={`/theme/${theme.id}`}>
   <Stage theme={theme} />
 </MainLayout>

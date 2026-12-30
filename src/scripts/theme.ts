@@ -1,5 +1,5 @@
 import { DEFAULT_THEME_ID, findTheme, type Theme } from '../config/themes';
-import { $, root } from './dom';
+import { $, $$, root } from './dom';
 import { save } from './storage';
 
 const layer = $('#artwork');
@@ -51,12 +51,12 @@ async function swapArtwork(theme: Theme): Promise<void> {
   await image.decode().catch(() => undefined);
   if (shown !== theme) return;
 
-  const old = [...layer.children];
-  layer.append(next);
+  const old = $$('.art', layer);
+  layer.prepend(next);
   void next.offsetWidth;
   next.dataset.shown = '';
   delete next.dataset.entering;
-  for (const element of old as HTMLElement[]) {
+  for (const element of old) {
     element.dataset.shown = '';
     element.dataset.entering = '';
   }

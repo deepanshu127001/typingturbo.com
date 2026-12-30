@@ -8,7 +8,8 @@ import { Timer } from '../engine/Timer';
 import { TypingEngine, wordText } from '../engine/TypingEngine';
 import { $, $$, root } from './dom';
 import { playKey, settings } from './preferences';
-import { closeMenu, initShell, openPanel, setRunning } from './shell';
+import { addRun } from './history';
+import { celebrate, closeMenu, initShell, openPanel, setRunning } from './shell';
 import { readSaved, save } from './storage';
 import { currentTheme } from './theme';
 import type { CardFormat } from './share';
@@ -162,15 +163,43 @@ function showResults(summary: Summary): void {
   };
   for (const element of $$('[data-result]', results)) element.textContent = values[element.dataset.result!];
   const analysis = analyse(engine.words, engine.log, summary.durationMs);
-  showDeltas(summary);
+  const record = showDeltas(summary);
   test.hidden = true;
   results.hidden = false;
   root.dataset.results = '';
   $('main').scrollTop = 0;
   results.focus({ preventScroll: true });
+  countUp($('[data-result=wpm]'), summary.wpm);
+  celebrate(record);
   void showReport(summary, analysis);
   shown = { summary, test: describeTest() };
+  // A test abandoned before the first right key says nothing.
+  if (summary.correct) {
+    const tenths = (n: number) => Math.round(n * 10) / 10;
+    addRun({
+      kind: exercise ? 'practice' : (track?.kind ?? 'test'),
+      name: describeTest(),
+      score: Math.round(summary.wpm),
+      raw: Math.round(summary.raw),
+      accuracy: tenths(summary.accuracy),
+      consistency: tenths(summary.consistency),
+      seconds: tenths(summary.durationMs / 1000),
+    });
+  }
   if (track && !exercise) track.finished?.(summary);
+}
+
+function countUp(label: HTMLElement, value: number): void {
+  if (root.dataset.motion === 'reduced') return;
+  const finished = engine;
+  const from = performance.now();
+  const step = (now: number): void => {
+    if (engine !== finished) return;
+    const t = Math.min(1, Math.max(0, now - from) / 700);
+    label.textContent = String(Math.round(value * (1 - (1 - t) ** 3)));
+    if (t < 1) requestAnimationFrame(step);
+  };
+  step(from);
 }
 
 function showLive(elapsed: number): void {
@@ -191,7 +220,7 @@ function describeTest(): string {
 }
 
 /** The last run is remembered for this visit; best scores are saved in this browser. */
-function showDeltas(summary: Summary): void {
+function showDeltas(summary: Summary): boolean {
   const kind = describeTest();
   const earlier = lastRuns.get(kind);
   const record = bests.get(kind) ?? 0;
@@ -205,22 +234,32 @@ function showDeltas(summary: Summary): void {
   best.hidden = !record;
   best.textContent = wpm > record ? 'new personal best' : `personal best: ${record}`;
   best.classList.toggle('text-accent', wpm > record);
+  const target = Math.max(wpm, record);
+  const short = record - wpm;
+  $('#goal').textContent = exercise ? 'put it to work' : short > 0 && short <= 10 ? `only ${short} wpm off your best` : target ? `can you beat ${target} wpm?` : 'warm-up done';
   lastRuns.set(kind, summary);
-  if (wpm <= record) return;
+  if (wpm <= record) return false;
   bests.set(kind, wpm);
   // Custom and practice texts differ every time, so their scores are not worth keeping. The daily challenge keeps its own.
   if (config.mode !== 'custom' && !exercise && track?.kind !== 'daily') save((saved) => (saved.bests[kind] = Math.max(wpm, saved.bests[kind] ?? 0)));
+  return record > 0;
 }
 
 async function showReport(summary: Summary, analysis: Analysis): Promise<void> {
   const finished = engine;
   const { targets } = analysis;
   suggested = [];
+  $('#report').hidden = true;
+  $('#tables').hidden = true;
+  $('#fix-keys').hidden = true;
   if (targets) {
+    // Code keeps to real lines of code. English prose can have sentences written to order.
+    const bank = config.language === 'english' && track?.kind !== 'code' ? await import('../data/words/bank.json').then((file) => file.default, () => undefined) : undefined;
+    if (engine !== finished || results.hidden) return;
     const custom = config.mode === 'custom';
     const sentences = track?.sentences ?? [...(custom ? chunk(customWords, 12) : []), ...(custom && customWords.length >= 60 ? [] : passages[config.language]!)];
     const typed = engine.words.slice(0, engine.index + 1).map((word) => word.target.join('')).join(' ');
-    const options = { punctuation: config.punctuation || custom, typed, ...(track && { punctuation: true, split: track.split }) };
+    const options = { punctuation: config.punctuation || custom, typed, bank, ...(track && { punctuation: true, split: track.split }) };
     suggested = [
       { kind: 'paragraph', words: buildParagraph(targets, sentences, options), targets, before: analysis },
       { kind: 'drill', words: buildDrill(targets, sentences, options), targets, before: analysis },
@@ -228,8 +267,14 @@ async function showReport(summary: Summary, analysis: Analysis): Promise<void> {
   }
   const practised = exercise;
   const [paragraph, drill] = suggested;
-  $('#report').hidden = true;
-  $('#tables').hidden = true;
+  // The way back in names what this run got wrong, so there is a reason to press it.
+  $('#fix-keys').hidden = !targets;
+  if (targets) {
+    const slow = targets.basis === 'speed';
+    const keys = [...targets.keys, ...targets.pairs].map((key) => (key === ' ' ? 'space' : key)).slice(0, 4);
+    $('#fix-title').textContent = slow ? 'Speed up slow keys' : keys.length ? 'Fix your weak keys' : 'Fix tricky words';
+    $('#fix-note').textContent = keys.length ? keys.join('  ') : targets.words.slice(0, 2).join('  ');
+  }
   // Without the charts the numbers above still stand on their own.
   const report = await loadReport().catch(() => undefined);
   if (!report || engine !== finished || results.hidden) return;
@@ -466,7 +511,8 @@ for (const link of track ? [] : $$<HTMLAnchorElement>('header a[href="/"]')) {
 }
 $('#restart').addEventListener('click', restart);
 track?.connect?.(() => void newTest().then(focusInput));
-$('#next').addEventListener('click', () => void newTest().then(focusInput));
+document.querySelector('#next')?.addEventListener('click', () => void newTest().then(focusInput));
+$('#fix-keys').addEventListener('click', () => startExercise('paragraph'));
 $('#again').addEventListener('click', () => {
   repeatTest();
   focusInput();
@@ -474,8 +520,9 @@ $('#again').addEventListener('click', () => {
 
 /** Shows the outcome on the button itself for a moment. */
 function report(button: HTMLElement, label: string, outcome: string): void {
-  button.textContent = outcome;
-  setTimeout(() => (button.textContent = label), 1600);
+  const text = $('span', button);
+  text.textContent = outcome;
+  setTimeout(() => (text.textContent = label), 1600);
 }
 $('#copy-result').addEventListener('click', async () => {
   if (!shown) return;
@@ -492,7 +539,7 @@ $('#save-card').addEventListener('click', async () => {
     .then((blob) => {
       const link = document.createElement('a');
       link.href = URL.createObjectURL(blob);
-      link.download = `keytempo-${Math.round(result.summary.wpm)}wpm-${format}.png`;
+      link.download = `typingturbo-${Math.round(result.summary.wpm)}wpm-${format}.png`;
       link.click();
       setTimeout(() => URL.revokeObjectURL(link.href), 10_000);
       return true;

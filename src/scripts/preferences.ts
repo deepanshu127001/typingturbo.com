@@ -37,6 +37,7 @@ export function updateSettings(change: Partial<Settings>): void {
   }
   if (settings.sound) void loadAudio();
   if (audio) audio.volume = settings.volume;
+  if ('animations' in change) void import('./scene').then(({ updateScene }) => updateScene());
 }
 
 /** Browsers, Safari above all, only let audio start or resume directly inside a click or key press. */

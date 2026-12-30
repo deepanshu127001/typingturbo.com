@@ -1,6 +1,6 @@
 import { element, pickWord, shake, type StartGame } from './game';
 
-export const start: StartGame = ({ field, words, hud, sound, over }) => {
+export const start: StartGame = ({ field, words, hud, sound, over, fx }) => {
   const bar = element('i', '', element('div', 'bank', field));
   const line = element('p', 'memory', field);
   const prompt = element('p', 'queue', field);
@@ -36,6 +36,8 @@ export const start: StartGame = ({ field, words, hud, sound, over }) => {
       if (text[i] === ' ') return;
       span.className = i ? '' : 'next';
       span.textContent = '\u00b7';
+      span.classList.add('turn');
+      span.style.animationDelay = `${i * 18}ms`;
     });
     prompt.textContent = 'now type them';
   }
@@ -64,6 +66,8 @@ export const start: StartGame = ({ field, words, hud, sound, over }) => {
         shake(span);
         if (given) return;
         lives--;
+        fx.burst(fx.at(span), 14, 'error');
+        fx.jolt(8);
         show();
         const from = text.lastIndexOf(' ', typed) + 1;
         const end = text.indexOf(' ', from);
@@ -75,9 +79,15 @@ export const start: StartGame = ({ field, words, hud, sound, over }) => {
       if (typed < text.length && text[typed] !== ' ') spans[typed].className = 'next';
       if (typed === text.length || text[typed] === ' ') {
         recalled++;
+        const spot = fx.at(span.parentElement!);
+        fx.burst(spot, 18);
+        fx.ring(spot, 12, 60);
         show();
       }
-      if (typed === text.length) deal();
+      if (typed === text.length) {
+        fx.label({ x: field.clientWidth / 2, y: field.clientHeight / 2 }, `round ${round} clear`, 'accent', 32);
+        deal();
+      }
     },
     frame(seconds) {
       if (reading <= 0) return;

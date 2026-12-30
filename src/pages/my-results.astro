@@ -1,0 +1,37 @@
+---
+import Frame from '../components/Frame.astro';
+import MorePages from '../components/MorePages.astro';
+import { DEFAULT_THEME_ID, findTheme } from '../config/themes';
+import MainLayout from '../layouts/MainLayout.astro';
+const theme = findTheme(DEFAULT_THEME_ID)!;
+---
+<MainLayout title="Your results | TypingTurbo" description="Every test and game you have finished in this browser." theme={theme}>
+  <Frame theme={theme} scroll>
+    <h1 class="page-title">Your results</h1>
+    <p class="lede">Every test and game you finish is saved here, in this browser only.</p>
+    <p id="no-runs" class="mt-10" hidden>Nothing yet. <a class="text-action text-accent" href="/">Take a typing test</a> and it will show up here.</p>
+    <div id="runs" hidden>
+      <label class="mt-8 flex flex-wrap items-baseline gap-x-3 text-sm text-muted">show <select id="run-filter" class="option max-w-full text-[0.94rem]" autocomplete="off"></select></label>
+      <dl class="run-figures" id="run-figures"></dl>
+      <section class="report-part" id="progress" aria-labelledby="progress-title">
+        <h2 id="progress-title">progress</h2>
+        <div class="chart mt-4" id="progress-chart" tabindex="0" role="group" aria-label="Your scores in order. Use the left and right arrow keys to read each run. The same runs are in the table below."></div>
+        <p class="sr-only" id="progress-live" aria-live="polite"></p>
+      </section>
+      <section class="report-part" aria-labelledby="runs-title">
+        <h2 id="runs-title">every run</h2>
+        <table class="run-table" id="run-table">
+          <thead><tr><th>when</th><th>what</th><th id="run-score">wpm</th><th>accuracy</th><th>consistency</th></tr></thead>
+          <tbody id="run-rows"></tbody>
+        </table>
+        <button type="button" class="text-action mt-4 text-[0.94rem]" id="more-runs">show more</button>
+      </section>
+      <div class="mt-10 flex flex-wrap gap-x-8 text-[0.94rem]">
+        <button type="button" class="text-action" id="export-runs">download as a file</button>
+        <button type="button" class="text-action" id="delete-runs">delete all results</button>
+      </div>
+    </div>
+    <MorePages />
+  </Frame>
+</MainLayout>
+<script>import '../scripts/my-results';</script>
