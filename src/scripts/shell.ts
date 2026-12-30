@@ -1,0 +1,86 @@
+import { $, $$, root } from './dom';
+import { previewSound, settings, updateSettings } from './preferences';
+import './theme';
+
+/** What the header and panels need to know about the page they sit on. */
+export interface Host {
+  /** Called before a panel covers the page. */
+  beforeOpen?: () => void;
+  /** Opens panels that only this page has. */
+  open?: (panel: string) => Promise<void>;
+  /** Hands the keyboard back to the page, after a panel closes or a header button was clicked. */
+  refocus?: (closedPanel: boolean) => void;
+  /** True while something is being typed against the clock. */
+  busy?: () => boolean;
+}
+
+const touch = matchMedia('(pointer: coarse)').matches;
+const moreButton = $('#more button');
+const moreMenu = $('#more-menu');
+let host: Host = {};
+
+export function closeMenu(): boolean {
+  if (moreMenu.hidden) return false;
+  moreMenu.hidden = true;
+  moreButton.setAttribute('aria-expanded', 'false');
+  return true;
+}
+
+export async function openPanel(panel: string): Promise<void> {
+  closeMenu();
+  host.beforeOpen?.();
+  if (panel === 'gallery') (await import('./gallery')).openGallery();
+  else if (panel === 'settings') (await import('./settings-panel')).openSettings();
+  else await host.open?.(panel);
+}
+
+export function initShell(page: Host): void {
+  host = page;
+  updateSettings({});
+  for (const button of $$('[data-open]')) button.addEventListener('click', () => void openPanel(button.dataset.open!));
+  for (const dialog of $$<HTMLDialogElement>('dialog')) {
+    $('[data-close]', dialog).addEventListener('click', () => dialog.close());
+    dialog.addEventListener('click', (event) => event.target === dialog && event.clientX > dialog.clientWidth && dialog.close());
+    dialog.addEventListener('close', () => host.refocus?.(true));
+  }
+  moreButton.addEventListener('click', () => {
+    moreMenu.hidden = !moreMenu.hidden;
+    moreButton.setAttribute('aria-expanded', String(!moreMenu.hidden));
+  });
+  document.addEventListener('pointerdown', (event) => {
+    if (!$('#more').contains(event.target as Node)) closeMenu();
+  });
+
+  $('#sound').addEventListener('click', () => {
+    updateSettings({ sound: !settings.sound });
+    // In the middle of a test a preview would sound like the last word being replayed.
+    if (settings.sound && !host.busy?.()) void previewSound(3);
+  });
+  $('#artwork-toggle').addEventListener('click', () => updateSettings({ artwork: !settings.artwork }));
+  const fullscreen = $('#fullscreen');
+  fullscreen.hidden = !document.fullscreenEnabled;
+  fullscreen.addEventListener('click', () => void (document.fullscreenElement ? document.exitFullscreen() : root.requestFullscreen()));
+  // After a mouse click, hand the keyboard back so that typing and Tab carry on. Keyboard users keep their place.
+  for (const id of ['#sound', '#artwork-toggle', '#fullscreen']) {
+    $(id).addEventListener('click', (event) => event.detail && !touch && host.refocus?.(false));
+  }
+  document.addEventListener('pointermove', wakeCursor, { passive: true });
+}
+
+/** Focus mode: the page dims everything but the text while this is on. */
+export function setRunning(running: boolean): void {
+  if (running) {
+    root.dataset.running = '';
+    $('main').scrollTop = 0;
+  } else delete root.dataset.running;
+  updateSettings({});
+  wakeCursor();
+}
+
+// The pointer hides while typing and returns as soon as it moves.
+let cursorTimer: ReturnType<typeof setTimeout> | undefined;
+function wakeCursor(): void {
+  delete root.dataset.quiet;
+  clearTimeout(cursorTimer);
+  if ('running' in root.dataset) cursorTimer = setTimeout(() => (root.dataset.quiet = ''), 1200);
+}

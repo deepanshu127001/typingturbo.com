@@ -1,0 +1,47 @@
+---
+import passages from '../data/passages/english.json';
+import { DEFAULT_CONFIG } from '../config/modes';
+import { toWords } from '../engine/PassageSource';
+import Icon from './Icon.astro';
+// Rendered into the page so there is something to read before any script runs.
+// The client opens on this same first sentence.
+interface Props { track?: string; lead?: string[]; counter?: string }
+const { track, lead = toWords(passages[0], false), counter = String(DEFAULT_CONFIG.duration) } = Astro.props;
+// Code comes in lines; each starts at a word that carries its line break and indentation.
+const lines: { indent: number; blank: number; words: string[] }[] = [];
+if (track === 'code') {
+  for (const word of lead) {
+    const space = /^\n+ */.exec(word)?.[0];
+    const breaks = space ? space.lastIndexOf('\n') + 1 : 0;
+    if (space) lines.push({ indent: space.length - breaks, blank: breaks - 1, words: [] });
+    lines.at(-1)!.words.push(word.trim());
+  }
+}
+const letters = (word: string) => Array.from(word);
+---
+<section id="test" aria-label="Typing test" data-track={track}>
+  <div class="flex h-12 items-end gap-6">
+    <div class="font-sans text-[2.6rem] leading-none font-extrabold text-accent tabular-nums" id="counter" role="timer" aria-label="Remaining">{counter}</div>
+    <p id="live" class="text-sm whitespace-pre text-muted tabular-nums" aria-hidden="true" hidden></p>
+    <p id="exercise" class="truncate text-sm whitespace-pre text-muted" hidden></p>
+  </div>
+  <div class="relative mt-4">
+    <div class="passage" id="passage" aria-hidden="true" data-code={track === 'code' ? '' : undefined}>
+      <div class="words">
+        {track === 'code'
+          ? lines.map(({ indent, blank, words }) => <div class="line" style={`--indent:${indent};--blank:${blank}`}>{words.map((word) => <span class="word">{letters(word).map((letter) => <span>{letter}</span>)}</span>)}</div>)
+          : lead.map((word) => <span class="word">{letters(word).map((letter) => <span>{letter}</span>)}</span>)}
+      </div>
+    </div>
+    <textarea id="input" class="absolute inset-0 -z-10 resize-none text-base opacity-0" rows="1" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false" data-gramm="false" aria-label="Type the passage" aria-describedby="passage-text"></textarea>
+    <p id="passage-text" class="sr-only">{lead.join(' ').trim()}</p>
+  </div>
+  <div class="mt-7 flex h-10 items-center gap-4">
+    <div class="restart relative -ml-2">
+      <button type="button" class="icon-button" id="restart" aria-label="Restart" aria-keyshortcuts={track === 'code' ? 'Escape' : 'Tab Escape'}><Icon name="restart" /></button>
+      <span class="restart-tip" aria-hidden="true">restart <kbd>{track === 'code' ? 'esc' : 'tab'}</kbd></span>
+    </div>
+    <span id="hint" class="text-sm text-muted" hidden></span>
+    <span id="caps" class="text-sm text-error" role="status" hidden>caps lock is on</span>
+  </div>
+</section>

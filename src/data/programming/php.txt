@@ -1,0 +1,60 @@
+=== Safe database query
+<?php
+declare(strict_types=1);
+
+function findUser(PDO $db, int $id): ?array
+{
+    $query = $db->prepare(
+        'SELECT id, name FROM users WHERE id = :id'
+    );
+    $query->execute(['id' => $id]);
+    $user = $query->fetch(PDO::FETCH_ASSOC);
+
+    return $user ?: null;
+}
+=== Class with promoted properties
+<?php
+
+final class Invoice
+{
+    public function __construct(
+        private readonly string $number,
+        private array $lines = [],
+    ) {}
+
+    public function add(string $item, float $price): self
+    {
+        $this->lines[] = compact('item', 'price');
+        return $this;
+    }
+
+    public function total(): float
+    {
+        return array_sum(array_column($this->lines, 'price'));
+    }
+}
+=== Form validation
+<?php
+
+$errors = [];
+$email = trim($_POST['email'] ?? '');
+$age = (int) ($_POST['age'] ?? 0);
+
+if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+    $errors['email'] = 'Enter a valid email address.';
+}
+if ($age < 18 || $age > 120) {
+    $errors['age'] = 'Age must be from 18 to 120.';
+}
+
+echo json_encode(['ok' => !$errors, 'errors' => $errors]);
+=== Template loop
+<?php $items = ['Tea' => 3.5, 'Coffee' => 4.25]; ?>
+<ul class="menu">
+    <?php foreach ($items as $name => $price): ?>
+        <li>
+            <?= htmlspecialchars($name) ?>
+            <strong>$<?= number_format($price, 2) ?></strong>
+        </li>
+    <?php endforeach; ?>
+</ul>

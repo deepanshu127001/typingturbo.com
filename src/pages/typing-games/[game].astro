@@ -1,0 +1,60 @@
+---
+import Frame from '../../components/Frame.astro';
+import MorePages from '../../components/MorePages.astro';
+import { GAMES, gamePath, type GameInfo } from '../../config/games';
+import { DEFAULT_THEME_ID, findTheme } from '../../config/themes';
+import MainLayout from '../../layouts/MainLayout.astro';
+export function getStaticPaths() {
+  return GAMES.map((game) => ({ params: { game: game.id }, props: { game } }));
+}
+interface Props { game: GameInfo }
+const { game } = Astro.props;
+const theme = findTheme(DEFAULT_THEME_ID)!;
+---
+<MainLayout
+  title={`${game.name}: free typing game | keytempo`}
+  description={game.description}
+  theme={theme}
+  canonical={gamePath(game.id)}
+  trail={[['Typing games', '/typing-games'], [game.name, gamePath(game.id)]]}
+>
+  <Frame theme={theme} scroll>
+    <div class="first-screen">
+      <h1 class="page-title chrome chrome-hide">{game.name}</h1>
+      <section class="game" id="game" data-game={game.id} data-unit={game.unit} data-state="ready" aria-label={`${game.name} game`}>
+        <dl class="hud" id="hud" aria-hidden="true"></dl>
+        <div class="arena" id="arena">
+          <div class="field-of-play" id="field" aria-hidden="true"></div>
+          <div class="cover" id="cover">
+            <div id="cover-ready"><p class="cover-text">{game.intro}</p></div>
+            <div id="cover-over" hidden>
+              <p class="cover-score"><strong id="final-score"></strong> <span>{game.unit}</span></p>
+              <p class="cover-text" id="final-note"></p>
+              <p class="mt-1 text-sm text-muted" id="final-best"></p>
+            </div>
+            <div id="cover-paused" hidden><p class="cover-text">Paused</p></div>
+            <button type="button" class="text-action mt-6 text-lg text-accent" id="play">play</button>
+            <p class="mt-3 text-sm text-muted" id="play-hint">or press space</p>
+          </div>
+          <textarea id="game-input" class="absolute inset-0 -z-10 resize-none text-base opacity-0" rows="1" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false" data-gramm="false" aria-label={`Type here to play ${game.name}`} tabindex="-1"></textarea>
+        </div>
+        <p class="sr-only" id="game-live" role="status"></p>
+      </section>
+    </div>
+    <section class="below">
+      <h2>how to play</h2>
+      <ul class="notes">{game.rules.map((rule) => <li>{rule}</li>)}</ul>
+      <p>Press Escape to start over. Leaving the page or opening a panel pauses the game.</p>
+      <h2>what it trains</h2>
+      <p>{game.trains}</p>
+    </section>
+    <nav class="below" aria-label="Other games">
+      <h2>other games</h2>
+      <ul class="link-list">
+        {GAMES.filter((g) => g.id !== game.id).map((g) => <li><a href={gamePath(g.id)}><strong>{g.name}</strong><span>{g.tagline}</span></a></li>)}
+      </ul>
+    </nav>
+    <MorePages />
+  </Frame>
+</MainLayout>
+<script>import '../../games/play';</script>

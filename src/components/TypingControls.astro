@@ -1,0 +1,25 @@
+---
+import { COMMON_WORDS, DEFAULT_CONFIG, LANGUAGES, TIME_OPTIONS, WORD_OPTIONS } from '../config/modes';
+import Icon from './Icon.astro';
+const c = DEFAULT_CONFIG;
+---
+<div id="controls" class="chrome chrome-hide flex flex-wrap items-center gap-x-5 gap-y-1 text-[0.9rem] md:gap-x-7 xl:flex-nowrap xl:gap-x-[min(1.7vw,3.4vw-28px)]" role="toolbar" aria-label="Test options">
+  {(['time', 'words', 'custom'] as const).map((mode) => <button type="button" class="option" data-mode={mode} aria-pressed={mode === c.mode}>{mode}</button>)}
+  <span class="pb-1.5 text-muted max-sm:hidden" aria-hidden="true">/</span>
+  <span class="flex items-center gap-x-5 md:gap-x-7 xl:gap-x-[min(1.7vw,3.4vw-28px)]" data-group="time">
+    {TIME_OPTIONS.map((n) => <button type="button" class="option" data-duration={n} aria-pressed={n === c.duration} aria-label={`${n} seconds`}>{n}</button>)}
+  </span>
+  <span class="flex items-center gap-x-5 md:gap-x-7 xl:gap-x-[min(1.7vw,3.4vw-28px)]" data-group="words" hidden>
+    {WORD_OPTIONS.map((n) => <button type="button" class="option" data-words={n} aria-pressed={n === c.words} aria-label={`${n} words`}>{n}</button>)}
+  </span>
+  <button type="button" class="option" data-open="length" data-length aria-label="Custom length" title="Custom length" aria-pressed="false"><span data-length-label hidden></span><Icon name="pencil" class="h-4 w-4" /></button>
+  <span class="pb-1.5 text-muted max-xl:hidden" aria-hidden="true" data-text-options>/</span>
+  <span class="flex items-center gap-x-5 md:gap-x-7 xl:gap-x-[min(1.7vw,3.4vw-28px)]" data-text-options>
+    <button type="button" class="option" data-flag="punctuation" aria-pressed="false">punctuation</button>
+    <button type="button" class="option" data-flag="numbers" aria-pressed="false">numbers</button>
+    <select class="option field-sizing-content" id="language" aria-label="Language and word list">
+      <optgroup label="sentences">{LANGUAGES.map((l) => <option value={l}>{l}</option>)}</optgroup>
+      <optgroup label="most common words">{LANGUAGES.map((l) => <option value={`${l}:common`}>{`${l} ${COMMON_WORDS[l]}`}</option>)}</optgroup>
+    </select>
+  </span>
+</div>

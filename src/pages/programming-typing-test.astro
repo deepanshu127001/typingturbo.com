@@ -1,0 +1,40 @@
+---
+import Frame from '../components/Frame.astro';
+import MorePages from '../components/MorePages.astro';
+import { CODE_LANGUAGES, languagePath, snippetsFor } from '../config/languages';
+import { DEFAULT_THEME_ID, findTheme } from '../config/themes';
+import { topSymbols } from '../engine/Code';
+import MainLayout from '../layouts/MainLayout.astro';
+const theme = findTheme(DEFAULT_THEME_ID)!;
+---
+<MainLayout
+  title="Programming typing test: practise typing code | keytempo"
+  description={`Typing practice for programmers in ${CODE_LANGUAGES.length} languages, including Python, JavaScript, Java, C++, SQL and Git. Real code with brackets and symbols. No account.`}
+  theme={theme}
+  canonical="/programming-typing-test"
+  trail={[['Programming typing test', '/programming-typing-test']]}
+>
+  <Frame theme={theme} scroll>
+    <h1 class="page-title">Programming typing test</h1>
+    <p class="lede">Pick a language and type real code. Line breaks and symbols count; indentation is filled in for you, as an editor would.</p>
+    <ul class="link-list mt-9">
+      {CODE_LANGUAGES.map(({ id, name, tagline }) => (
+        <li><a href={languagePath(id)}><strong>{name}</strong><span>{tagline}</span></a></li>
+      ))}
+    </ul>
+    <section class="below">
+      <h2>why code is harder to type than prose</h2>
+      <p>Ordinary typing tests are nearly all letters and spaces. Code sends your little fingers to brackets, quotes and operators every few characters, often with Shift held, and those are the keys most people never practise.</p>
+      <p>Each language has its own habits. The symbols that turn up most in our snippets show the difference:</p>
+      <dl class="symbol-table">
+        {['python', 'javascript', 'cpp', 'rust', 'sql', 'html', 'bash'].map((id) => (
+          <div><dt>{CODE_LANGUAGES.find((l) => l.id === id)!.name}</dt><dd>{topSymbols(snippetsFor(id), 7).map((s) => <kbd>{s}</kbd>)}</dd></div>
+        ))}
+      </dl>
+      <h2>how speed is counted</h2>
+      <p>Five characters make one word, including symbols and the Enter at the end of a line. Expect a lower number than on plain text. After each run you see which keys and pairs held you back, with an exercise built from them.</p>
+    </section>
+    <MorePages />
+  </Frame>
+</MainLayout>
+<script>import { initShell } from '../scripts/shell'; initShell({});</script>

@@ -1,0 +1,52 @@
+=== Class with a block
+class Playlist
+  include Enumerable
+  attr_reader :name
+
+  def initialize(name, songs = [])
+    @name = name
+    @songs = songs
+  end
+
+  def <<(song)
+    @songs << song
+    self
+  end
+
+  def each(&block)
+    @songs.each(&block)
+  end
+end
+=== Hash transformations
+prices = { tea: 3.5, coffee: 4.25, juice: 5.0 }
+
+discounted = prices
+  .select { |_, price| price > 4 }
+  .transform_values { |price| (price * 0.9).round(2) }
+
+discounted.each do |name, price|
+  puts "#{name.to_s.capitalize}: $#{format('%.2f', price)}"
+end
+=== Read a log file
+ERROR_LINE = /\A\[(?<time>[\d:]+)\] ERROR (?<text>.+)\z/
+
+def errors_in(path)
+  File.foreach(path, chomp: true).filter_map do |line|
+    match = ERROR_LINE.match(line)
+    { time: match[:time], text: match[:text] } if match
+  end
+rescue Errno::ENOENT
+  warn "No such file: #{path}"
+  []
+end
+=== FizzBuzz with a case
+def fizzbuzz(number)
+  case [number % 3, number % 5]
+  when [0, 0] then "FizzBuzz"
+  when [0, number % 5] then "Fizz"
+  when [number % 3, 0] then "Buzz"
+  else number.to_s
+  end
+end
+
+(1..15).each { |n| puts fizzbuzz(n) }

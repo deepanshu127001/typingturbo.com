@@ -1,0 +1,55 @@
+=== Word counter
+from collections import Counter
+
+def top_words(path, limit=10):
+    with open(path, encoding="utf-8") as file:
+        words = file.read().lower().split()
+    cleaned = [w.strip(".,!?\"'") for w in words]
+    counts = Counter(w for w in cleaned if w)
+    return counts.most_common(limit)
+
+for word, total in top_words("notes.txt"):
+    print(f"{word:<12} {total}")
+=== Bank account class
+class Account:
+    def __init__(self, owner, balance=0):
+        self.owner = owner
+        self._balance = balance
+
+    @property
+    def balance(self):
+        return self._balance
+
+    def withdraw(self, amount):
+        if amount > self._balance:
+            raise ValueError("Insufficient funds")
+        self._balance -= amount
+=== Binary search
+def binary_search(items, target):
+    low, high = 0, len(items) - 1
+    while low <= high:
+        middle = (low + high) // 2
+        if items[middle] == target:
+            return middle
+        if items[middle] < target:
+            low = middle + 1
+        else:
+            high = middle - 1
+    return -1
+=== Retry decorator
+import time
+from functools import wraps
+
+def retry(times=3, delay=0.5):
+    def decorator(func):
+        @wraps(func)
+        def wrapper(*args, **kwargs):
+            for attempt in range(1, times + 1):
+                try:
+                    return func(*args, **kwargs)
+                except ConnectionError:
+                    if attempt == times:
+                        raise
+                    time.sleep(delay * attempt)
+        return wrapper
+    return decorator

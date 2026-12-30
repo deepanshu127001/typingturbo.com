@@ -1,0 +1,48 @@
+=== Backup script
+#!/usr/bin/env bash
+set -euo pipefail
+
+source_dir="${1:?Usage: backup.sh <folder>}"
+stamp="$(date +%Y-%m-%d)"
+archive="$HOME/backups/$(basename "$source_dir")-$stamp.tar.gz"
+
+mkdir -p "$HOME/backups"
+tar -czf "$archive" "$source_dir"
+echo "Saved $archive ($(du -h "$archive" | cut -f1))"
+=== Everyday Linux commands
+ls -lah /var/log
+grep -rn "TODO" src/ --include="*.js"
+find . -name "*.tmp" -mtime +7 -print
+ps aux | sort -nrk 3 | head -n 5
+chmod 755 deploy.sh && ./deploy.sh
+tail -f /var/log/nginx/access.log | grep " 500 "
+du -sh ./* | sort -h
+ssh -i ~/.ssh/id_ed25519 deploy@203.0.113.10
+=== Loop with a check
+#!/usr/bin/env bash
+
+for host in web-{1..3}.example.com; do
+    if curl -fsS "https://$host/health" > /dev/null; then
+        printf '%-20s ok\n' "$host"
+    else
+        printf '%-20s FAILED\n' "$host" >&2
+        failed=$((${failed:-0} + 1))
+    fi
+done
+
+exit "${failed:-0}"
+=== Parse options
+#!/usr/bin/env bash
+
+verbose=0
+while getopts ":vo:h" option; do
+    case "$option" in
+        v) verbose=1 ;;
+        o) output="$OPTARG" ;;
+        h) echo "Usage: $0 [-v] [-o file]"; exit 0 ;;
+        *) echo "Unknown option: -$OPTARG" >&2; exit 2 ;;
+    esac
+done
+shift $((OPTIND - 1))
+
+[[ $verbose -eq 1 ]] && echo "Writing ${output:-stdout}"

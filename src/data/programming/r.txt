@@ -1,0 +1,44 @@
+=== Summary by group
+scores <- data.frame(
+  class = c("A", "B", "A", "B"),
+  marks = c(82, 74, 91, 68)
+)
+
+means <- aggregate(marks ~ class, data = scores, FUN = mean)
+means$grade <- ifelse(means$marks >= 80, "High", "Low")
+print(means[order(-means$marks), ])
+=== Function with checks
+normalise <- function(x, na.rm = TRUE) {
+  stopifnot(is.numeric(x), length(x) > 1)
+  limits <- range(x, na.rm = na.rm)
+  if (diff(limits) == 0) {
+    return(rep(0, length(x)))
+  }
+  (x - limits[1]) / diff(limits)
+}
+
+round(normalise(c(4, 8, 15, 16, 23, 42)), 2)
+=== Linear model
+model <- lm(mpg ~ wt + hp, data = mtcars)
+print(summary(model)$r.squared)
+
+new_cars <- data.frame(wt = c(2.5, 3.2), hp = c(95, 150))
+predicted <- predict(model, newdata = new_cars)
+
+plot(mtcars$wt, mtcars$mpg, pch = 19, col = "steelblue",
+  xlab = "Weight (1000 lb)", ylab = "Miles per gallon")
+abline(lm(mpg ~ wt, data = mtcars), lwd = 2, lty = "dashed")
+=== Apply and pipes
+words <- c("river", "stone", "cloud", "ember")
+
+lengths <- vapply(words, nchar, integer(1))
+initials <- sapply(words, function(w) substr(w, 1, 1))
+
+words |>
+  toupper() |>
+  paste(collapse = " - ") |>
+  print()
+
+for (i in seq_along(words)) {
+  cat(sprintf("%d. %s\n", i, words[[i]]))
+}

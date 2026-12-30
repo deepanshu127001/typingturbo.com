@@ -1,0 +1,47 @@
+---
+import { CARET_SHAPES, DEFAULT_SETTINGS as d, FONTS, SOUND_GROUPS } from '../config/settings';
+import Sheet from './Sheet.astro';
+const row = 'flex min-h-12 items-center justify-between gap-8 text-[0.94rem]';
+const choice = 'relative cursor-pointer has-checked:text-accent has-focus-visible:outline-2 has-focus-visible:outline-offset-4';
+const heading = 'mt-8 mb-2 font-sans text-base font-bold first:mt-0';
+---
+<Sheet id="settings" title="settings">
+  <form class="scroll min-h-0 flex-1 px-(--gutter) pb-10" id="settings-form">
+    <div class="max-w-xl">
+      <h3 class={heading}>Typing</h3>
+      <label class={row}>Font <select name="font" class="option text-right">{FONTS.map((f) => <option>{f}</option>)}</select></label>
+      <label class={row}>Size <span class="flex w-56 items-center gap-4"><input type="range" name="fontSize" min="20" max="44" step="1" value={d.fontSize} /><output class="w-10 text-right text-muted"></output></span></label>
+      <label class={row}>Line height <span class="flex w-56 items-center gap-4"><input type="range" name="lineHeight" min="1.4" max="2" step="0.05" value={d.lineHeight} /><output class="w-10 text-right text-muted"></output></span></label>
+      <div class={row} role="radiogroup" aria-labelledby="caret-label"><span id="caret-label">Caret</span><span class="flex gap-6">{CARET_SHAPES.map((s) => <label class="cursor-pointer has-checked:text-accent has-focus-visible:outline-2 has-focus-visible:outline-offset-4"><input type="radio" class="sr-only" name="caretShape" value={s} checked={s === d.caretShape} />{s}</label>)}</span></div>
+      <label class={row}>Smooth caret <input type="checkbox" class="switch" name="smoothCaret" checked={d.smoothCaret} /></label>
+      <label class={row}><span>Allow backspace <span class="block text-sm text-muted">When off, mistakes can’t be corrected</span></span> <input type="checkbox" class="switch" name="backspace" checked={d.backspace} /></label>
+      <label class={row}>Show live speed and accuracy <input type="checkbox" class="switch" name="liveStats" checked={d.liveStats} /></label>
+
+      <h3 class={heading}>Artwork and focus</h3>
+      <label class={row}>Show artwork <input type="checkbox" class="switch" name="artwork" checked={d.artwork} /></label>
+      <label class={row}>Artwork opacity <span class="flex w-56 items-center gap-4"><input type="range" name="artworkOpacity" min="10" max="100" step="5" value={d.artworkOpacity} /><output class="w-10 text-right text-muted"></output></span></label>
+      <label class={row}>Always stay in focus mode <input type="checkbox" class="switch" name="alwaysFocus" checked={d.alwaysFocus} /></label>
+      <label class={row}>Reduce motion <input type="checkbox" class="switch" name="reducedMotion" checked={d.reducedMotion} /></label>
+
+      <h3 class={heading}>Sound</h3>
+      <label class={row}>Key sounds <input type="checkbox" class="switch" name="sound" checked={d.sound} /></label>
+      <div class="py-3 text-[0.94rem]" role="radiogroup" aria-label="Key sound">
+        <label class={`${choice} inline-block`}><input type="radio" class="sr-only" name="soundProfile" value="theme" checked={d.soundProfile === 'theme'} />match theme <span class="text-muted">(<span id="theme-sound"></span>)</span></label>
+        {SOUND_GROUPS.map((group) => (
+          <div class="mt-4">
+            <p class="mb-2 text-sm text-muted">{group.label}</p>
+            <div class="grid grid-cols-2 gap-x-6 gap-y-3 sm:grid-cols-3">
+              {group.sounds.map((s) => <label class={choice}><input type="radio" class="sr-only" name="soundProfile" value={s.id} checked={s.id === d.soundProfile} />{s.label}</label>)}
+            </div>
+          </div>
+        ))}
+      </div>
+      <label class={row}>Volume <span class="flex w-56 items-center gap-4"><input type="range" name="volume" min="5" max="100" step="5" value={d.volume} /><output class="w-10 text-right text-muted"></output></span></label>
+      <label class={row}>Error sound <input type="checkbox" class="switch" name="errorSound" checked={d.errorSound} /></label>
+
+      <h3 class={heading}>Your data</h3>
+      <p class="text-sm text-muted">Your settings, theme, test and best scores are saved in this browser only. They are never sent anywhere.</p>
+      <button type="button" class="text-action mt-2 text-[0.94rem]" id="clear-data">clear my data</button>
+    </div>
+  </form>
+</Sheet>

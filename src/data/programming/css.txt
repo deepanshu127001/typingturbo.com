@@ -1,0 +1,68 @@
+=== Responsive card grid
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  gap: 1.5rem;
+}
+
+.card {
+  padding: 1.25rem;
+  border: 1px solid #d9dce1;
+  border-radius: 0.5rem;
+}
+
+.card:hover {
+  border-color: #2f6fed;
+}
+=== Custom properties and dark mode
+:root {
+  --background: #ffffff;
+  --text: #1b1d21;
+  --accent: hsl(212 84% 48%);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #0b0d10;
+    --text: #f4f4f5;
+  }
+}
+
+body {
+  background: var(--background);
+  color: var(--text);
+}
+=== Button states
+.button {
+  padding: 0.6em 1.2em;
+  color: #fff;
+  background: var(--accent, #2f6fed);
+  transition: background 150ms ease-out;
+}
+
+.button:focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 2px;
+}
+
+.button[disabled] {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+=== Keyframe animation
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.toast {
+  position: fixed;
+  inset: auto 1rem 1rem auto;
+  animation: rise 0.3s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}

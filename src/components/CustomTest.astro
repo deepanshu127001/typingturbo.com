@@ -1,0 +1,28 @@
+---
+import { DURATION_LIMITS, LONG_TIME_OPTIONS, LONG_WORD_OPTIONS, WORD_LIMITS } from '../config/modes';
+import Sheet from './Sheet.astro';
+---
+<Sheet id="custom" title="custom passage">
+  <form class="scroll flex min-h-0 flex-1 flex-col px-(--gutter) pb-8" id="custom-form">
+    <textarea id="custom-text" class="field min-h-40 flex-1 resize-none leading-relaxed" placeholder="Paste or write the text you want to practise" aria-label="Custom passage"></textarea>
+    <p id="custom-error" class="mt-3 text-sm text-error" role="alert" hidden></p>
+    <div class="mt-6 flex flex-wrap items-center gap-x-8 gap-y-2 text-[0.94rem]">
+      <button type="submit" class="text-action text-accent">use this passage</button>
+      <label class="text-action cursor-pointer has-focus-visible:outline-2 has-focus-visible:outline-accent">open a text file<input type="file" id="custom-file" class="sr-only" accept=".txt,.md,text/plain" /></label>
+      <span class="text-sm text-muted">Stays in this tab. Never uploaded.</span>
+    </div>
+  </form>
+</Sheet>
+<Sheet id="length" title="test length">
+  <form class="scroll min-h-0 flex-1 px-(--gutter) pb-8" id="length-form">
+    <div data-for="time">
+      <div class="flex gap-8">{LONG_TIME_OPTIONS.map((s) => <button type="button" class="option" data-value={s}>{s / 60} min</button>)}</div>
+      <label class="mt-8 block max-w-xs">Seconds<input class="field mt-1 text-2xl" type="number" inputmode="numeric" min={DURATION_LIMITS.min} max={DURATION_LIMITS.max} required /></label>
+    </div>
+    <div data-for="words" hidden>
+      <div class="flex gap-8">{LONG_WORD_OPTIONS.map((n) => <button type="button" class="option" data-value={n}>{n} words</button>)}</div>
+      <label class="mt-8 block max-w-xs">Words<input class="field mt-1 text-2xl" type="number" inputmode="numeric" min={WORD_LIMITS.min} max={WORD_LIMITS.max} required /></label>
+    </div>
+    <button type="submit" class="text-action mt-8 text-accent">set length</button>
+  </form>
+</Sheet>

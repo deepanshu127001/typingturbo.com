@@ -1,0 +1,67 @@
+=== Word frequency map
+#include <iostream>
+#include <map>
+#include <string>
+
+int main() {
+    std::map<std::string, int> counts;
+    std::string word;
+    while (std::cin >> word) {
+        ++counts[word];
+    }
+    for (const auto& [key, total] : counts) {
+        std::cout << key << ": " << total << '\n';
+    }
+}
+=== Smart pointers
+#include <memory>
+#include <numbers>
+#include <vector>
+
+struct Shape {
+    virtual ~Shape() = default;
+    virtual double area() const = 0;
+};
+
+struct Circle : Shape {
+    explicit Circle(double r) : radius(r) {}
+    double area() const override {
+        return std::numbers::pi * radius * radius;
+    }
+    double radius;
+};
+
+std::vector<std::unique_ptr<Shape>> shapes;
+=== Template maximum
+#include <stdexcept>
+#include <vector>
+
+template <typename T>
+T largest(const std::vector<T>& values) {
+    if (values.empty()) {
+        throw std::invalid_argument("No values");
+    }
+    T best = values.front();
+    for (const T& value : values) {
+        if (best < value) best = value;
+    }
+    return best;
+}
+=== Sort with a lambda
+#include <algorithm>
+#include <string>
+#include <vector>
+
+struct Player {
+    std::string name;
+    int score{0};
+};
+
+void rank_players(std::vector<Player>& players) {
+    std::sort(players.begin(), players.end(),
+        [](const Player& a, const Player& b) {
+            return a.score != b.score
+                ? a.score > b.score
+                : a.name < b.name;
+        });
+}

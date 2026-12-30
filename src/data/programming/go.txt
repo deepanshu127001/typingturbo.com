@@ -1,0 +1,83 @@
+=== HTTP handler
+package main
+
+import (
+    "encoding/json"
+    "log"
+    "net/http"
+)
+
+func health(w http.ResponseWriter, r *http.Request) {
+    w.Header().Set("Content-Type", "application/json")
+    json.NewEncoder(w).Encode(map[string]bool{"ok": true})
+}
+
+func main() {
+    http.HandleFunc("/health", health)
+    log.Fatal(http.ListenAndServe(":8080", nil))
+}
+=== Worker pool
+package main
+
+import "sync"
+
+func run(jobs []int, workers int, work func(int)) {
+    var wg sync.WaitGroup
+    queue := make(chan int)
+    for i := 0; i < workers; i++ {
+        wg.Add(1)
+        go func() {
+            defer wg.Done()
+            for job := range queue {
+                work(job)
+            }
+        }()
+    }
+    for _, job := range jobs {
+        queue <- job
+    }
+    close(queue)
+    wg.Wait()
+}
+=== Struct with methods
+package shapes
+
+import "fmt"
+
+type Rectangle struct {
+    Width, Height float64
+}
+
+func (r Rectangle) Area() float64 {
+    return r.Width * r.Height
+}
+
+func (r *Rectangle) Scale(factor float64) {
+    r.Width *= factor
+    r.Height *= factor
+}
+
+func (r Rectangle) String() string {
+    return fmt.Sprintf("%.1f x %.1f", r.Width, r.Height)
+}
+=== Error wrapping
+package config
+
+import (
+    "errors"
+    "fmt"
+    "os"
+)
+
+var ErrMissing = errors.New("config file not found")
+
+func Load(path string) ([]byte, error) {
+    data, err := os.ReadFile(path)
+    if errors.Is(err, os.ErrNotExist) {
+        return nil, fmt.Errorf("%w: %s", ErrMissing, path)
+    }
+    if err != nil {
+        return nil, err
+    }
+    return data, nil
+}

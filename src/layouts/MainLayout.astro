@@ -1,0 +1,57 @@
+---
+import '../styles/global.css';
+import { STORAGE_KEY } from '../config/settings';
+import { SITE } from '../config/site';
+import { themeStyles, THEMES, type Theme } from '../config/themes';
+interface Props {
+  title: string;
+  description: string;
+  theme: Theme;
+  /** Left out on pages that search engines should not list. */
+  canonical?: string;
+  /** Names and paths of the pages leading here, this one last. */
+  trail?: [string, string][];
+}
+const { title, description, theme, canonical, trail } = Astro.props;
+const absolute = (path: string) => new URL(path, SITE.url).href;
+const breadcrumbs = trail && {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [[SITE.name, '/'], ...trail].map(([name, path], i) => ({ '@type': 'ListItem', position: i + 1, name, item: absolute(path) })),
+};
+const ids = THEMES.map((t) => t.id);
+---
+<!doctype html>
+<html lang="en" data-theme={theme.id} data-smooth-caret>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {canonical ? <link rel="canonical" href={absolute(canonical)} /> : <meta name="robots" content="noindex" />}
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    {canonical && <meta property="og:url" content={absolute(canonical)} />}
+    <meta property="og:type" content="website" />
+    <meta property="og:image" content={new URL(`${theme.wallpaper}-1600.webp`, SITE.url).href} />
+    {breadcrumbs && <script type="application/ld+json" is:inline set:html={JSON.stringify(breadcrumbs)} />}
+    <meta name="theme-color" content={theme.background} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preload" href="/fonts/jetbrains-mono.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/manrope.woff2" as="font" type="font/woff2" crossorigin />
+    <style is:inline set:html={themeStyles()}></style>
+    <!-- Applies ?theme=, or else the saved theme, before first paint, so only that theme's wallpaper is ever requested. -->
+    <script is:inline define:vars={{ ids, key: STORAGE_KEY }}>
+      let saved = {};
+      try { saved = JSON.parse(localStorage.getItem(key)) || {}; } catch {}
+      // A theme's own page always shows that theme.
+      const wanted = new URLSearchParams(location.search).get('theme') || (!location.pathname.startsWith('/theme/') && saved.theme);
+      if (saved.settings?.artwork === false) document.documentElement.dataset.artwork = 'hidden';
+      if (ids.includes(wanted)) document.documentElement.dataset.theme = wanted;
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.dataset.motion = 'reduced';
+    </script>
+  </head>
+  <body>
+    <slot />
+  </body>
+</html>

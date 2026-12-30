@@ -1,0 +1,47 @@
+---
+import MorePages from '../components/MorePages.astro';
+import Stage from '../components/Stage.astro';
+import { DEFAULT_THEME_ID, findTheme } from '../config/themes';
+import pool from '../data/passages/daily.json';
+import { DAILY_SECONDS, SENTENCES_PER_DAY } from '../engine/Daily';
+import MainLayout from '../layouts/MainLayout.astro';
+const theme = findTheme(DEFAULT_THEME_ID)!;
+const words = Math.round((pool.join(' ').split(' ').length / pool.length) * SENTENCES_PER_DAY / 10) * 10;
+---
+<MainLayout
+  title="Daily typing challenge: hard punctuation and numbers | keytempo"
+  description="One hard typing passage a day, the same for everyone, full of punctuation, numbers and symbols. Five minutes on the clock. Keep your streak going."
+  theme={theme}
+  canonical="/daily-typing-challenge"
+  trail={[['Daily typing challenge', '/daily-typing-challenge']]}
+>
+  <Stage theme={theme} track="daily" lead={[]} counter={`${DAILY_SECONDS / 60}:00`}>
+    <Fragment slot="top">
+      <h1 class="page-title chrome chrome-hide">Daily typing challenge</h1>
+      <p class="chrome chrome-hide mt-3 text-[0.9rem] text-muted"><span id="daily-date">Today’s passage</span>. Hard: numbers, punctuation and symbols throughout.</p>
+    </Fragment>
+
+    <section class="below" aria-labelledby="record-title">
+      <h2 id="record-title">your record</h2>
+      <dl class="mt-4 flex flex-wrap gap-x-14 gap-y-4">
+        <div><dt class="text-sm text-muted">today’s best</dt><dd class="mt-1 text-lg" id="daily-today">not tried yet</dd></div>
+        <div><dt class="text-sm text-muted">streak</dt><dd class="mt-1 text-lg" id="daily-streak">0 days</dd></div>
+      </dl>
+      <ol class="week" id="daily-week" aria-label="Best wpm for the last seven days"></ol>
+      <p>Saved in this browser only. You can try as often as you like; the best run of the day is kept.</p>
+    </section>
+    <section class="below">
+      <h2>how it works</h2>
+      <ul class="notes">
+        <li>Everyone gets the same passage on the same date, and a new one arrives at midnight your time.</li>
+        <li>The passage is about {words} words long, where the standard 30 second test covers 20 or so.</li>
+        <li>You have {DAILY_SECONDS / 60} minutes. The run ends when you finish or when the time is up.</li>
+        <li>Any run you see through to the end keeps your streak alive.</li>
+      </ul>
+      <h2>getting through the hard parts</h2>
+      <p>Most people lose their time on the number row, not on the words. Look at the whole figure, such as $1,650.00, before typing it, and come back to the home row after it.</p>
+      <p>Quotes, brackets and question marks need Shift. Hold it with the hand that is not typing the symbol. Your results list the exact keys that cost you, with an exercise to practise them.</p>
+    </section>
+    <MorePages />
+  </Stage>
+</MainLayout>

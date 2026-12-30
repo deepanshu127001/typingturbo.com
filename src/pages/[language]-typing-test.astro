@@ -1,0 +1,61 @@
+---
+import MorePages from '../components/MorePages.astro';
+import Stage from '../components/Stage.astro';
+import { CODE_LANGUAGES, languagePath, snippetsFor, type CodeLanguage } from '../config/languages';
+import { DEFAULT_THEME_ID, findTheme } from '../config/themes';
+import { codeWords, topSymbols } from '../engine/Code';
+import MainLayout from '../layouts/MainLayout.astro';
+export function getStaticPaths() {
+  return CODE_LANGUAGES.map((language) => ({ params: { language: language.id }, props: { language } }));
+}
+interface Props { language: CodeLanguage }
+const { language } = Astro.props;
+const { id, name } = language;
+const theme = findTheme(DEFAULT_THEME_ID)!;
+const snippets = snippetsFor(id);
+const lead = codeWords(snippets[0].code);
+// "<" is escaped so that a snippet holding "</script>" cannot end the data early.
+const data = JSON.stringify({ language: name, snippets }).replaceAll('<', '\\u003c');
+---
+<MainLayout
+  title={`${name} typing test: practise real code | keytempo`}
+  description={`Type real ${name} code and see your speed, accuracy and weakest symbols. ${snippets.length} snippets, timed or untimed. Free, no account.`}
+  theme={theme}
+  canonical={languagePath(id)}
+  trail={[['Programming typing test', '/programming-typing-test'], [`${name} typing test`, languagePath(id)]]}
+>
+  <Stage theme={theme} track="code" lead={lead} counter={String(lead.length)}>
+    <Fragment slot="top">
+      <h1 class="page-title chrome chrome-hide">{name} typing test</h1>
+      <div class="chrome chrome-hide mt-4 flex flex-wrap items-center gap-x-6 gap-y-1 text-[0.9rem]" role="toolbar" aria-label="Test options">
+        <button type="button" class="option" data-mode="words" aria-pressed="true">whole snippet</button>
+        {[60, 120, 300].map((s) => <button type="button" class="option" data-duration={s} aria-pressed="false">{s / 60} min</button>)}
+        <span class="pb-1.5 text-muted max-sm:hidden" aria-hidden="true">/</span>
+        <select class="option field-sizing-content max-w-full" id="snippet" aria-label="Snippet" autocomplete="off">
+          {snippets.map(({ title }, i) => <option value={i}>{title}</option>)}
+        </select>
+      </div>
+    </Fragment>
+    <script type="application/json" id="track-data" is:inline set:html={data} />
+
+    <section class="below">
+      <h2>about this test</h2>
+      <p>{language.intro}</p>
+      <p>Press Enter at the end of each line. Indentation is filled in for you. The symbols you will meet most here:</p>
+      <p class="symbols">{topSymbols(snippets, 10).map((s) => <kbd>{s}</kbd>)}</p>
+      <h2>typing {name}</h2>
+      <ul class="notes">{language.tips.map((tip) => <li>{tip}</li>)}</ul>
+      <h2>snippets</h2>
+      <ul class="link-list">
+        {snippets.map(({ title, code }, i) => (
+          <li><button type="button" data-snippet={i}><strong>{title}</strong><span>{code.split('\n').filter((l) => l.trim()).length} lines</span></button></li>
+        ))}
+      </ul>
+    </section>
+    <nav class="below" aria-label="Other languages">
+      <h2>other languages</h2>
+      <p class="inline-links">{CODE_LANGUAGES.filter((l) => l.id !== id).map((l) => <a href={languagePath(l.id)}>{l.name}</a>)}</p>
+    </nav>
+    <MorePages />
+  </Stage>
+</MainLayout>

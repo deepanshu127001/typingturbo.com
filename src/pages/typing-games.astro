@@ -1,0 +1,44 @@
+---
+import Frame from '../components/Frame.astro';
+import MorePages from '../components/MorePages.astro';
+import { GAMES, gameKey, gamePath } from '../config/games';
+import { DEFAULT_THEME_ID, findTheme } from '../config/themes';
+import MainLayout from '../layouts/MainLayout.astro';
+const theme = findTheme(DEFAULT_THEME_ID)!;
+---
+<MainLayout
+  title="Typing games: six free games for speed and accuracy | keytempo"
+  description="Play free typing games in your browser: falling words, a type race, time bank, key reflex, one mistake and word memory. No download, no account."
+  theme={theme}
+  canonical="/typing-games"
+  trail={[['Typing games', '/typing-games']]}
+>
+  <Frame theme={theme} scroll>
+    <h1 class="page-title">Typing games</h1>
+    <p class="lede">Six short games, each built around one typing skill. They all work with a keyboard or a phone.</p>
+    <ul class="link-list mt-9">
+      {GAMES.map(({ id, name, tagline, unit }) => (
+        <li><a href={gamePath(id)}><strong>{name}</strong><span>{tagline}</span><em data-best={gameKey(id)} data-unit={unit} hidden></em></a></li>
+      ))}
+    </ul>
+    <section class="below">
+      <h2>which game to play</h2>
+      <dl class="guide">
+        {GAMES.map(({ name, trains }) => <div><dt>{name}</dt><dd>{trains}</dd></div>)}
+      </dl>
+    </section>
+    <MorePages />
+  </Frame>
+</MainLayout>
+<script>
+  import { $$ } from '../scripts/dom';
+  import { initShell } from '../scripts/shell';
+  import { readSaved } from '../scripts/storage';
+  initShell({});
+  const { bests } = readSaved();
+  for (const label of $$('[data-best]')) {
+    const best = bests[label.dataset.best!];
+    label.hidden = !best;
+    if (best) label.textContent = `best: ${best} ${label.dataset.unit}`;
+  }
+</script>

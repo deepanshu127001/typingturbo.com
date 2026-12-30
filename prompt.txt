@@ -1,0 +1,1104 @@
+Act as a senior frontend architect, award-winning UI/UX designer,
+performance engineer and product designer.
+
+Build a complete, production-quality, minimalist typing practice
+website called KEYTEMPO.
+
+I have attached reference images showing the desired website
+interface and 38 different visual themes.
+
+Study every attached image carefully before implementing anything.
+The visual references are the primary design direction.
+
+========================================================
+1. PROJECT OBJECTIVE
+========================================================
+
+Build a premium, visually immersive typing practice website
+that competes with Monkeytype, TypingTest and other popular
+typing platforms.
+
+The primary differentiators are:
+
+- Cinematic character-inspired themes.
+- Extremely minimalist user interface.
+- Smooth and accurate typing experience.
+- Personalised weakness analysis.
+- Multiple typing practice categories.
+- Beautiful shareable performance reports.
+- Complete privacy.
+
+The website should feel premium, polished, addictive to practise
+on, and visually memorable.
+
+Users should be able to start typing immediately upon visiting.
+
+========================================================
+2. MANDATORY TECHNOLOGY STACK
+========================================================
+
+Use:
+
+- AstroJS
+- TypeScript with strict mode
+- Tailwind CSS v4
+- Vanilla JavaScript where appropriate
+- CSS custom properties
+- Static JSON configuration
+- Web Audio API
+- Canvas API for downloadable result cards
+- SVG icons
+- Cloudflare Pages compatible static output
+
+Strict restrictions:
+
+- No backend
+- No authentication
+- No user registration
+- No database
+- No localStorage
+- No sessionStorage
+- No IndexedDB
+- No cookies
+- No paid APIs
+- No external AI APIs
+- No unnecessary dependencies
+- No external tracking scripts
+
+All application state must remain in runtime memory.
+
+Use URL parameters or static routes for shareable settings
+and theme selection.
+
+Refreshing the page may reset the typing session.
+
+========================================================
+3. VISUAL DESIGN PHILOSOPHY
+========================================================
+
+Follow the attached homepage reference closely.
+
+The interface should have:
+
+- Borderless layout.
+- Generous negative space.
+- Full viewport experience.
+- Cinematic background artwork.
+- Minimal navigation.
+- Elegant monospace typography.
+- Subtle micro-interactions.
+- Smooth colour transitions.
+- High contrast and excellent readability.
+
+Avoid:
+
+- Large marketing hero sections.
+- Dashboard-style layouts on the homepage.
+- Unnecessary cards.
+- Excessive rounded containers.
+- Glassmorphism everywhere.
+- Excessive gradients.
+- Large call-to-action buttons.
+- Distracting animations.
+- Unnecessary explanatory text.
+- Generic AI-generated website aesthetics.
+- Emojis as interface icons.
+
+The typing experience is the homepage.
+
+========================================================
+4. HOMEPAGE LAYOUT
+========================================================
+
+HEADER
+
+Top left:
+- Minimal three-stroke geometric logo.
+- Lowercase wordmark "keytempo".
+
+Navigation:
+- test
+- practice
+- more
+
+The More dropdown contains:
+- Programming
+- Competitive exams
+- Professional typing
+- Typing games
+- Daily challenge
+- Custom test
+
+Top right:
+- Theme palette icon
+- Sound toggle
+- Settings icon
+- Fullscreen toggle
+
+Use consistent thin SVG outline icons.
+
+DESKTOP MAIN AREA
+
+Allocate approximately:
+
+- 65–70% for typing.
+- 30–35% for visual artwork.
+
+The background artwork must blend naturally into the page.
+
+Position the character or focal artwork on the right side.
+
+Use a horizontal gradient overlay that makes the left typing
+area clean and highly readable.
+
+There should be no visible rectangular boundary around the
+artwork.
+
+The artwork should feel like part of the website background.
+
+TYPING CONTROLS
+
+Use one simple inline toolbar:
+
+time    words    custom    /    15    30    60    120
+
+Additional controls:
+
+- punctuation
+- numbers
+- language
+- custom duration
+
+Selected options use the theme accent colour.
+
+Display a subtle underline beneath selected options.
+
+TYPING AREA
+
+- Exactly three visible lines on desktop.
+- Smooth vertical progression.
+- Large readable monospace text.
+- No visible input field.
+- Smooth caret movement.
+- Correct characters change to foreground colour.
+- Upcoming characters use muted text.
+- Incorrect characters use an accessible error colour.
+- Extra characters are visibly marked.
+
+Display the countdown timer above the typing passage.
+
+Place a minimal restart icon below the passage.
+
+Bottom right:
+- Current theme name.
+- Optional background visibility control.
+
+Avoid a large Start button.
+
+The test begins automatically on the first valid keystroke.
+
+========================================================
+5. TYPOGRAPHY AND DESIGN TOKENS
+========================================================
+
+Primary typing font:
+JetBrains Mono.
+
+Alternative typing fonts:
+- IBM Plex Mono
+- Fira Code
+- Roboto Mono
+- Source Code Pro
+- Space Mono
+
+Interface font:
+Inter or Manrope.
+
+Use locally hosted fonts with appropriate licensing.
+
+Desktop typography:
+- Logo: 24–28px
+- Navigation: 14–16px
+- Typing text: 30–34px
+- Timer: 32–42px
+- Results numbers: 48–72px
+- Line height: 1.55–1.7
+
+Default design tokens:
+
+Background: #0B0D10
+Foreground: #F4F4F5
+Muted text: #92949C
+Accent: #79EADB
+Error: #FF5964
+Surface: #15181D
+Border: #282C33
+
+Use CSS custom properties for all theme-dependent values.
+
+========================================================
+6. COMPLETE THEME SYSTEM
+========================================================
+
+Implement all 38 themes listed below.
+
+Each theme must have:
+
+- Unique background artwork.
+- Unique accent colour.
+- Background colour.
+- Primary text colour.
+- Muted text colour.
+- Error colour.
+- Caret colour.
+- Selection colour.
+- Thumbnail.
+- Artwork positioning.
+- Artwork opacity.
+- Gradient strength.
+- Light or dark mode classification.
+
+Use the attached illustrations as visual references.
+
+Use original artwork or appropriately licensed assets for
+production. Keep imagery separate from interface text.
+
+Never embed typing controls into the wallpaper itself.
+
+-------------------------------
+CATEGORY A — ANIME
+-------------------------------
+
+01. Limitless
+Ice blue, white and midnight navy.
+Silver-haired supernatural warrior.
+Accent #83D9FF
+
+02. Rumbling
+Forest green and charcoal.
+Long-haired warrior, storm clouds and ancient walls.
+Accent #86B66B
+
+03. Humanity's Strongest
+Olive green and steel grey.
+Rainy military fantasy atmosphere.
+Accent #ACBE73
+
+04. Heavenly Restriction
+Black and violet.
+Muscular dark-haired swordsman and purple petals.
+Accent #C186FF
+
+05. Sharingan
+Crimson and black.
+Raven-themed shinobi and red moon.
+Accent #FF315A
+
+06. Hollow
+Black and orange.
+Orange-haired spirit swordsman.
+Accent #FF851B
+
+07. Sun God
+Lavender, white and golden sunlight.
+Joyful cloud-haired fantasy pirate.
+Accent #D2A8FF
+
+08. Solo
+Deep violet and black.
+Shadow monarch and spectral warriors.
+Accent #AE69FF
+
+09. Eclipse
+Blood red and charcoal.
+Dark armoured swordsman and eclipse.
+Accent #FF4747
+
+10. Moonfall — DEFAULT THEME
+Teal, charcoal and pale moonlight.
+Long-haired samurai, flowing scarf and full moon.
+Accent #79EADB
+
+-------------------------------
+CATEGORY B — SUPERHERO COMICS
+-------------------------------
+
+11. Arc Reactor
+Red, gold and cyan futuristic energy.
+Accent #FF5353
+
+12. Webslinger
+Red, navy, urban skyline and web patterns.
+Accent #78C6FF
+
+13. Symbiote
+Monochrome black and white organic textures.
+Accent #FFFFFF
+
+14. Asgard
+Electric blue lightning and golden architecture.
+Accent #54BFFF
+
+15. Wakanda
+Black, violet and futuristic architecture.
+Accent #BC77FF
+
+16. Mystic Arts
+Orange glowing runes and emerald shadows.
+Accent #FF9C42
+
+17. Multiverse
+Neon red and black inverted cityscape.
+Accent #FF315A
+
+18. God of Mischief
+Emerald green, gold and theatrical imagery.
+Accent #40E995
+
+-------------------------------
+CATEGORY C — WIZARDING WORLD
+-------------------------------
+
+19. Gryffindor
+Crimson, golden lion and fireplace.
+Accent #EEB14E
+
+20. Slytherin
+Emerald, silver serpent and gothic stone.
+Accent #51CD96
+
+21. Ravenclaw
+Midnight navy, bronze eagle and observatory.
+Accent #75B7FF
+
+22. Hufflepuff
+Golden yellow, charcoal and greenhouse.
+Accent #FFCF48
+
+23. Hogwarts Winter
+Snowy gothic academy, owl and candles.
+Accent #BCDFFF
+
+24. Forbidden Forest
+Dark woodland, moonlight and mist.
+Accent #98DBAB
+
+25. Patronus
+Glowing blue spectral stag.
+Accent #83CBFF
+
+26. Dark Arts
+Black, eerie ruins and green magical smoke.
+Accent #83E36C
+
+-------------------------------
+CATEGORY D — CINEMATIC LANDSCAPES
+-------------------------------
+
+27. Tokyo Midnight
+Purple neon Japanese streets.
+Accent #D282FF
+
+28. Rainy Seoul
+Rain-covered glass and city skyline.
+Accent #A8D0FF
+
+29. Cyberpunk
+Futuristic motorcycle and neon city.
+Accent #FF53DE
+
+30. Japanese Sakura
+Cherry blossoms, mountain and sunset.
+Accent #FF98B2
+
+31. Cosmic Space
+Astronaut, floating rocks and ringed planet.
+Accent #C08AFF
+
+32. Nordic Mountains
+Snow-covered peaks, fjord and northern lights.
+Accent #75EBC4
+
+-------------------------------
+CATEGORY E — MINIMAL AND LIFESTYLE
+-------------------------------
+
+33. Retro Terminal
+Pure black and green phosphor terminal.
+Accent #73FF51
+
+34. Coffee House
+Warm espresso, wooden desk and coffee.
+Accent #DBA36D
+
+35. Pure OLED Black
+Pure black background with optional subtle artwork.
+Accent #FFFFFF
+
+36. Minimal Ivory
+Warm ivory background and folded paper.
+Light theme.
+Accent #895D32
+
+37. Matcha Green
+Japanese tea, bamboo and muted greens.
+Accent #B6D36A
+
+38. Vintage Newspaper
+Sepia newspaper and vintage typewriter.
+Light theme.
+Accent #78411E
+
+Treat the listed accent colours as starting points.
+Adjust colours where necessary for accessible contrast,
+particularly on light backgrounds.
+
+========================================================
+7. THEME CONFIGURATION ARCHITECTURE
+========================================================
+
+Create a central typed theme configuration.
+
+Example:
+
+interface Theme {
+  id: string;
+  name: string;
+  category: string;
+  mode: 'light' | 'dark';
+  background: string;
+  foreground: string;
+  muted: string;
+  accent: string;
+  error: string;
+  caret: string;
+  wallpaper: string;
+  thumbnail: string;
+  imagePosition: string;
+  imageOpacity: number;
+  gradientStrength: number;
+}
+
+Adding another theme should require only:
+
+1. Adding a new wallpaper.
+2. Adding a thumbnail.
+3. Adding a configuration entry.
+
+No changes to the typing engine should be necessary.
+
+Create bookmarkable routes such as:
+
+/theme/moonfall
+/theme/limitless
+/theme/tokyo-midnight
+/theme/patronus
+/theme/minimal-ivory
+
+Also support:
+
+/?theme=moonfall&mode=time&duration=60
+
+Theme selection must work without persistent browser storage.
+
+========================================================
+8. THEME GALLERY
+========================================================
+
+Clicking the palette icon opens a premium theme gallery.
+
+Include:
+
+- Search field.
+- Category filters.
+- Visual wallpaper thumbnails.
+- Theme name.
+- Active selection indicator.
+- Keyboard navigation.
+- Live preview on hover or focus.
+- Apply theme action.
+- Random theme button.
+- Close with Escape.
+- Copy theme URL.
+
+Categories:
+
+All
+Anime
+Superheroes
+Wizarding
+Cinematic
+Minimal
+
+Use a responsive grid.
+
+Desktop: 4 columns.
+Tablet: 3 columns.
+Mobile: 2 columns.
+
+Only load thumbnails when the gallery is opened.
+
+Do not download all 38 full-resolution wallpapers on the
+initial homepage load.
+
+========================================================
+9. IMMERSIVE FOCUS MODE
+========================================================
+
+Immediately after typing begins:
+
+- Fade navigation to low opacity.
+- Reduce decorative artwork opacity.
+- Hide unnecessary controls.
+- Keep timer and typing passage visible.
+- Hide mouse cursor after inactivity.
+- Maintain stable layout.
+- Prevent unwanted page scrolling.
+- Preserve user-selected accessibility preferences.
+
+When the test finishes, restore the interface smoothly.
+
+Provide settings for:
+
+- Artwork opacity.
+- Hide artwork completely.
+- Always-on focus mode.
+- Smooth caret.
+- Caret shape.
+- Font family.
+- Font size.
+- Line height.
+- Sound.
+- Reduced motion.
+
+========================================================
+10. TYPING TEST ENGINE
+========================================================
+
+Implement a reliable typing engine supporting:
+
+TIME MODES
+
+15 seconds
+30 seconds
+60 seconds
+120 seconds
+3 minutes
+5 minutes
+10 minutes
+15 minutes
+Custom duration
+
+WORD MODES
+
+10 words
+25 words
+50 words
+100 words
+200 words
+500 words
+Custom word count
+
+CUSTOM MODE
+
+- Paste custom passages.
+- Import plain text files locally.
+- Preserve punctuation.
+- Preserve relevant whitespace.
+- Support multiline code.
+
+ADDITIONAL MODES
+
+- Numbers
+- Punctuation
+- Mixed case
+- Blind typing
+- Sudden death
+- Accuracy challenge
+- Daily challenge
+- Race against previous attempt
+
+Use performance.now() for timing.
+
+Avoid timer drift.
+
+Support:
+
+- Backspace
+- Corrected errors
+- Extra characters
+- Skipped characters
+- Unicode input
+- IME composition
+- Keyboard layout differences
+- Mobile keyboard input
+- Window resizing
+- Focus loss
+- Restart
+- Appropriate paste prevention during scored tests
+
+Use a clear state machine:
+
+Idle
+Ready
+Running
+Finished
+Results
+
+Keep rendering efficient.
+
+Do not rebuild the entire typing passage on every keystroke.
+
+========================================================
+11. RESULTS AND ANALYTICS
+========================================================
+
+Create an elegant minimalist results screen.
+
+Display:
+
+- WPM
+- Raw WPM
+- Accuracy
+- Consistency
+- Duration
+- Correct characters
+- Incorrect characters
+- Corrected mistakes
+- Extra characters
+- Missed characters
+- Total keystrokes
+
+Include:
+
+- WPM over time chart.
+- Error timeline.
+- Keyboard heatmap.
+- Slowest keys.
+- Most incorrect keys.
+- Weakest letter combinations.
+- Most difficult words.
+- Keystroke replay.
+- Previous attempt comparison.
+
+Use documented and consistent calculation formulas.
+
+Standard WPM:
+
+(correct final characters / 5) / elapsed minutes
+
+Raw WPM:
+
+(total printable character attempts / 5) / elapsed minutes
+
+Accuracy:
+
+(correct printable attempts / total printable attempts) * 100
+
+Clearly distinguish corrected errors from final errors.
+
+Provide actions:
+
+- Restart test.
+- Practise mistakes.
+- Try another passage.
+- Export report as JSON.
+- Import previous report.
+- Download result as PNG.
+- Copy shareable result text.
+
+Never store session history automatically.
+
+========================================================
+12. ADAPTIVE PRACTICE
+========================================================
+
+Analyse the current session and generate exercises targeting:
+
+- Frequently missed characters.
+- Slow characters.
+- Difficult letter pairs.
+- Incorrect words.
+- Inconsistent typing patterns.
+
+Allow the user to practise these weaknesses immediately.
+
+Show improvement between attempts within the current session.
+
+No external AI service should be required.
+
+========================================================
+13. ADDITIONAL PRACTICE CATEGORIES
+========================================================
+
+PROGRAMMING
+
+- C++
+- Python
+- Java
+- JavaScript
+- TypeScript
+- Go
+- Rust
+- SQL
+- HTML
+- CSS
+- JSON
+- Linux commands
+- Git commands
+- Regular expressions
+- Brackets and indentation
+
+Provide original, syntactically meaningful code passages.
+
+COMPETITIVE EXAMS
+
+- SSC CGL
+- SSC CHSL
+- SSC DEST
+- Railway
+- Court clerk
+- Government typing
+- Data entry
+- Hindi typing
+- English typing
+
+Keep examination rules configurable.
+
+Use verified official scoring rules before describing any
+simulation as officially accurate.
+
+PROFESSIONAL TYPING
+
+- Medical terminology
+- Legal terminology
+- Business emails
+- Financial terminology
+- Customer support
+- Addresses
+- Phone numbers
+- Invoices
+- Numeric keypad
+- Transcription
+
+TYPING GAMES
+
+Create original mini-games with:
+
+- Falling words
+- Survival mode
+- Word streak
+- Sudden death
+- Keyboard reflex
+- Accuracy challenge
+- Daily challenge
+- Race against previous attempt
+
+Keep the game mechanics separate from the standard engine
+where appropriate.
+
+========================================================
+14. KEYBOARD AUDIO
+========================================================
+
+Provide optional sound profiles:
+
+- Mechanical blue switches
+- Creamy keyboard
+- Soft keyboard
+- Typewriter
+- Futuristic
+- Magical chime
+- Silent
+
+Use original sound effects.
+
+Avoid external audio APIs and copyrighted music.
+
+Sound must be disabled by default.
+
+Include volume control and separate error sounds.
+
+========================================================
+15. SHAREABLE RESULT CARDS
+========================================================
+
+Create beautiful downloadable performance cards using Canvas.
+
+Include:
+
+- Active theme artwork.
+- Keytempo wordmark.
+- WPM.
+- Accuracy.
+- Consistency.
+- Test duration.
+- Theme name.
+- Website URL.
+
+Support:
+
+1080 × 1080 — square post
+1080 × 1920 — story
+1200 × 630 — social sharing
+
+Use locally served assets so Canvas export works reliably.
+
+Do not include personal data or the user's custom passage
+in exported cards.
+
+========================================================
+16. RESPONSIVE DESIGN
+========================================================
+
+Desktop:
+Full cinematic theme and spacious typing area.
+
+Tablet:
+Reduce artwork visibility and preserve readable typography.
+
+Mobile:
+Prioritise typing functionality.
+Use compact navigation.
+Reduce background artwork opacity.
+Support the virtual keyboard.
+Keep the active typing line visible.
+Avoid horizontal scrolling.
+Account for safe areas and dynamic viewport height.
+
+Test at:
+
+- 320px
+- 375px
+- 390px
+- 768px
+- 1024px
+- 1366px
+- 1440px
+- 1920px
+- 2560px
+
+========================================================
+17. PERFORMANCE
+========================================================
+
+Optimise for:
+
+- Fast first render.
+- Low typing latency.
+- Minimal JavaScript.
+- No layout shift during typing.
+- Smooth caret movement.
+- Efficient event handling.
+- Lazy-loaded secondary features.
+- Optimised artwork.
+- Responsive image sizes.
+- Reduced motion accessibility.
+
+Use AVIF or WebP wallpapers.
+
+Recommended wallpaper source resolution:
+2560 × 1440 or higher.
+
+Generate responsive variants.
+
+Only load the currently selected full-size wallpaper.
+
+Do not block typing while artwork loads.
+
+Provide a colour-only fallback when a wallpaper is unavailable.
+
+Target Lighthouse performance and accessibility scores
+above 95 and verify through actual testing.
+
+========================================================
+18. SEO ARCHITECTURE
+========================================================
+
+Create useful static routes including:
+
+/
+/typing-test
+/1-minute-typing-test
+/2-minute-typing-test
+/5-minute-typing-test
+/10-minute-typing-test
+/typing-practice
+/typing-speed-test
+/english-typing-test
+/hindi-typing-test
+/programming-typing-test
+/cpp-typing-test
+/python-typing-test
+/ssc-typing-test
+/typing-games
+/keyboard-practice
+/typing-accuracy-test
+/themes
+
+Each page should provide meaningful unique functionality
+or useful information.
+
+Avoid producing thin duplicate pages.
+
+Include:
+
+- Unique title tags.
+- Meta descriptions.
+- Canonical URLs.
+- Sitemap.
+- Robots.txt.
+- Open Graph metadata.
+- Appropriate structured data.
+- Semantic HTML.
+- Accessible controls.
+
+Keep educational and SEO content below the typing experience
+or on dedicated pages.
+
+========================================================
+19. PROJECT STRUCTURE
+========================================================
+
+Organise the project approximately as follows:
+
+src/
+  components/
+    Header.astro
+    TypingArea.astro
+    TypingControls.astro
+    ThemeGallery.astro
+    Settings.astro
+    Results.astro
+    KeyboardHeatmap.astro
+    PerformanceChart.astro
+    ResultCard.astro
+
+  layouts/
+    MainLayout.astro
+
+  engine/
+    TypingEngine.ts
+    Timer.ts
+    Statistics.ts
+    ErrorAnalysis.ts
+    PracticeGenerator.ts
+    ReplayEngine.ts
+    AudioEngine.ts
+
+  config/
+    themes.ts
+    settings.ts
+    modes.ts
+
+  data/
+    words/
+    passages/
+    programming/
+    examinations/
+    professional/
+
+  pages/
+    index.astro
+    practice/
+    games/
+    exams/
+    programming/
+    theme/
+
+  styles/
+    global.css
+    themes.css
+    typography.css
+
+public/
+  themes/
+    anime/
+    superheroes/
+    wizarding/
+    cinematic/
+    minimal/
+
+  thumbnails/
+  fonts/
+  sounds/
+
+tests/
+
+Keep the architecture modular and maintainable.
+
+========================================================
+20. IMPLEMENTATION ORDER
+========================================================
+
+PHASE 1 — DESIGN APPROVAL
+
+First implement the complete responsive homepage,
+theme gallery, theme architecture and typing interface.
+
+Prioritise these initial themes:
+
+1. Moonfall
+2. Limitless
+3. Solo
+4. Tokyo Midnight
+5. Hogwarts Winter
+6. Arc Reactor
+7. Pure OLED Black
+8. Minimal Ivory
+
+Create a working preview.
+
+Make the design extremely close to the reference images.
+
+PHASE 2 — CORE FUNCTIONALITY
+
+Implement the complete typing engine, timer, scoring,
+restart functionality and accurate error handling.
+
+PHASE 3 — THEMES
+
+Complete all 38 theme configurations and gallery previews.
+
+PHASE 4 — ANALYTICS
+
+Implement results, heatmaps, charts, adaptive practice,
+report export and replay.
+
+PHASE 5 — EXPANSION
+
+Implement programming, examination, professional typing
+and games.
+
+PHASE 6 — PRODUCTION READINESS
+
+Complete SEO, accessibility, automated tests, performance
+optimisation and Cloudflare Pages deployment configuration.
+
+========================================================
+21. FINAL INSTRUCTIONS
+========================================================
+
+Start with Phase 1 and present a functional visual preview
+before expanding the remaining pages.
+
+Do not give me only a plan or pseudocode.
+
+Write actual working project files.
+
+Do not simplify the visual requirements.
+
+Do not replace the illustrated theme system with generic
+gradient backgrounds.
+
+If full-resolution assets are unavailable, clearly identify
+which assets are required and provide precise filenames,
+dimensions and visual briefs.
+
+Do not claim a feature is complete unless it works.
+
+Ensure the website looks premium even before the user types
+their first character.
+
+The final design should be recognisable from a screenshot
+without needing to see the website name.

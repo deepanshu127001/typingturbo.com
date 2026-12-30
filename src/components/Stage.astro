@@ -1,0 +1,26 @@
+---
+import type { Theme } from '../config/themes';
+import CustomTest from './CustomTest.astro';
+import Frame from './Frame.astro';
+import Results from './Results.astro';
+import TypingArea from './TypingArea.astro';
+import TypingControls from './TypingControls.astro';
+interface Props {
+  theme: Theme;
+  /** Pages with a text of their own; the slots then hold their title, controls and further content. */
+  track?: 'code' | 'daily';
+  /** Words to show before any script runs. */
+  lead?: string[];
+  counter?: string;
+}
+const { theme, track, lead, counter } = Astro.props;
+---
+<Frame theme={theme} scroll={Boolean(track)}>
+  <div class:list={{ 'first-screen': track }}>
+    {track ? <slot name="top" /> : <><h1 class="sr-only">Typing test</h1><TypingControls /></>}
+    <div class={track ? 'mt-7' : 'mt-[min(5vh,3.25rem)]'}><TypingArea track={track} lead={lead} counter={counter} /><Results daily={track === 'daily'} /></div>
+  </div>
+  <slot />
+</Frame>
+{!track && <CustomTest />}
+<script>import '../scripts/app';</script>

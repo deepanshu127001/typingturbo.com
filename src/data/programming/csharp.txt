@@ -1,0 +1,67 @@
+=== LINQ query
+using System;
+using System.Linq;
+
+var orders = new[]
+{
+    new { Id = 1, Customer = "Mira", Total = 120.50m },
+    new { Id = 2, Customer = "Jon", Total = 45.00m },
+};
+
+var large = orders
+    .Where(o => o.Total > 100)
+    .OrderByDescending(o => o.Total)
+    .Select(o => $"{o.Customer}: {o.Total:C}");
+
+Console.WriteLine(string.Join(", ", large));
+=== Properties and validation
+public class Product
+{
+    private decimal _price;
+
+    public required string Name { get; init; }
+
+    public decimal Price
+    {
+        get => _price;
+        set => _price = value >= 0
+            ? value
+            : throw new ArgumentException("Invalid price");
+    }
+}
+=== Async download
+using System.Net.Http;
+using System.Threading.Tasks;
+
+public static class Downloader
+{
+    private static readonly HttpClient Client = new();
+
+    public static async Task<string?> GetAsync(string url)
+    {
+        try
+        {
+            return await Client.GetStringAsync(url);
+        }
+        catch (HttpRequestException)
+        {
+            return null;
+        }
+    }
+}
+=== Pattern matching
+public abstract record Vehicle(int Wheels);
+public record Car(int Seats) : Vehicle(4);
+public record Truck(double Load) : Vehicle(6);
+
+public static class Toll
+{
+    public static decimal Price(Vehicle v) => v switch
+    {
+        Car { Seats: > 5 } => 4.50m,
+        Car => 3.00m,
+        Truck t when t.Load > 10 => 12.00m,
+        Truck => 8.00m,
+        _ => 5.00m,
+    };
+}

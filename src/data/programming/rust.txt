@@ -1,0 +1,64 @@
+=== Match on an enum
+enum Shape {
+    Circle { radius: f64 },
+    Square(f64),
+    Rectangle { width: f64, height: f64 },
+}
+
+fn area(shape: &Shape) -> f64 {
+    match shape {
+        Shape::Circle { radius } => 3.14159 * radius * radius,
+        Shape::Square(side) => side * side,
+        Shape::Rectangle { width, height } => width * height,
+    }
+}
+=== Count words
+use std::collections::HashMap;
+
+fn count_words(text: &str) -> HashMap<String, usize> {
+    let mut counts = HashMap::new();
+    for word in text.split_whitespace() {
+        *counts.entry(word.to_lowercase()).or_insert(0) += 1;
+    }
+    counts
+}
+
+fn main() {
+    let counts = count_words("one two two");
+    println!("{:?}", counts.get("two"));
+}
+=== Trait and generics
+use std::fmt::Display;
+
+trait Describe {
+    fn describe(&self) -> String;
+}
+
+impl<T: Display> Describe for Vec<T> {
+    fn describe(&self) -> String {
+        self.iter()
+            .map(|item| format!("[{item}]"))
+            .collect::<Vec<_>>()
+            .join(", ")
+    }
+}
+
+fn main() {
+    println!("{}", vec![1, 2, 3].describe());
+}
+=== Read a number from a file
+use std::{fs, io, num::ParseIntError};
+
+#[derive(Debug)]
+enum ReadError {
+    Io(io::Error),
+    Parse(ParseIntError),
+}
+
+fn read_number(path: &str) -> Result<i64, ReadError> {
+    let text = fs::read_to_string(path)
+        .map_err(ReadError::Io)?;
+    text.trim()
+        .parse::<i64>()
+        .map_err(ReadError::Parse)
+}

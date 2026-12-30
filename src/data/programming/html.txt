@@ -1,0 +1,58 @@
+=== Page skeleton
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width">
+    <title>My first page</title>
+    <link rel="stylesheet" href="/styles.css">
+  </head>
+  <body>
+    <h1>Hello, world!</h1>
+    <script src="/app.js" defer></script>
+  </body>
+</html>
+=== Contact form
+<form action="/contact" method="post">
+  <label for="email">Email</label>
+  <input id="email" name="email" type="email" required>
+
+  <label for="message">Message</label>
+  <textarea id="message" name="message" rows="5"></textarea>
+
+  <label>
+    <input type="checkbox" name="copy" checked>
+    Send me a copy
+  </label>
+  <button type="submit">Send</button>
+</form>
+=== Navigation and article
+<header>
+  <nav aria-label="Main">
+    <ul>
+      <li><a href="/" aria-current="page">Home</a></li>
+      <li><a href="/blog">Blog</a></li>
+    </ul>
+  </nav>
+</header>
+<main>
+  <article>
+    <h2>Typing without looking</h2>
+    <time datetime="2026-03-14">14 March 2026</time>
+    <p>Keep your eyes on the <em>screen</em>.</p>
+  </article>
+</main>
+=== Data table
+<table>
+  <caption>Quarterly sales</caption>
+  <thead>
+    <tr>
+      <th scope="col">Quarter</th>
+      <th scope="col">Units</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td>Q1</td><td>1,250</td></tr>
+    <tr><td>Q2</td><td>1,480</td></tr>
+  </tbody>
+</table>

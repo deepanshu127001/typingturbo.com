@@ -1,0 +1,47 @@
+=== Join and group
+SELECT c.name, COUNT(o.id) AS orders,
+    SUM(o.total) AS revenue
+FROM customers AS c
+LEFT JOIN orders AS o ON o.customer_id = c.id
+WHERE o.created_at >= '2026-01-01'
+GROUP BY c.id, c.name
+HAVING SUM(o.total) > 500
+ORDER BY revenue DESC
+LIMIT 10;
+=== Create tables
+CREATE TABLE customers (
+    id INTEGER PRIMARY KEY,
+    name VARCHAR(100) NOT NULL,
+    email VARCHAR(255) UNIQUE
+);
+
+CREATE TABLE orders (
+    id INTEGER PRIMARY KEY,
+    customer_id INTEGER NOT NULL REFERENCES customers (id),
+    total DECIMAL(10, 2) CHECK (total >= 0),
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+=== Window function
+WITH ranked AS (
+    SELECT department, name, salary,
+        RANK() OVER (
+            PARTITION BY department
+            ORDER BY salary DESC
+        ) AS position
+    FROM employees
+)
+SELECT department, name, salary
+FROM ranked
+WHERE position <= 3;
+=== Insert, update and delete
+INSERT INTO products (sku, name, price)
+VALUES ('KB-01', 'Keyboard', 89.50),
+    ('MS-02', 'Mouse', 24.99);
+
+UPDATE products
+SET price = ROUND(price * 0.9, 2)
+WHERE sku LIKE 'KB-%' AND price > 50;
+
+DELETE FROM products
+WHERE discontinued = 1
+    AND id NOT IN (SELECT product_id FROM order_items);

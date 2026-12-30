@@ -1,0 +1,57 @@
+=== Struct and protocol
+protocol Describable {
+    var summary: String { get }
+}
+
+struct Book: Describable {
+    let title: String
+    let pages: Int
+    var isRead = false
+
+    var summary: String {
+        "\(title), \(pages) pages\(isRead ? " (read)" : "")"
+    }
+}
+
+let book = Book(title: "Dune", pages: 612)
+print(book.summary)
+=== Optionals and guard
+func firstNumber(in text: String) -> Int? {
+    let digits = text.filter { $0.isNumber }
+    guard !digits.isEmpty else { return nil }
+    return Int(digits)
+}
+
+if let number = firstNumber(in: "Room 204") {
+    print("Found \(number)")
+} else {
+    print("No number")
+}
+=== Enum with associated values
+enum LoadState<Value> {
+    case idle
+    case loading(progress: Double)
+    case loaded(Value)
+    case failed(Error)
+
+    var label: String {
+        switch self {
+        case .idle: return "Waiting"
+        case .loading(let p): return "\(Int(p * 100))%"
+        case .loaded: return "Done"
+        case .failed(let error): return "Error: \(error)"
+        }
+    }
+}
+=== Collections and closures
+let scores = ["Ana": 88, "Ben": 72, "Cleo": 95]
+
+let passed = scores
+    .filter { $0.value >= 75 }
+    .sorted { $0.value > $1.value }
+    .map { "\($0.key): \($0.value)" }
+
+print(passed.joined(separator: ", "))
+
+let total = scores.values.reduce(0, +)
+print("Average: \(Double(total) / Double(scores.count))")

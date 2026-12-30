@@ -1,0 +1,41 @@
+/* Registering the colours lets the browser interpolate them, so a theme change is one smooth fade. */
+@property --bg { syntax: '<color>'; inherits: true; initial-value: #0b0d10; }
+@property --fg { syntax: '<color>'; inherits: true; initial-value: #f4f4f5; }
+@property --muted { syntax: '<color>'; inherits: true; initial-value: #92949c; }
+@property --accent { syntax: '<color>'; inherits: true; initial-value: #79eadb; }
+
+:root { transition: --bg 0.45s ease, --fg 0.45s ease, --muted 0.45s ease, --accent 0.45s ease; }
+
+/* The artwork frame. It fades out through a mask, so no edge can ever show against the page. */
+.artwork { position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; opacity: var(--user-art-opacity, 1); transition: opacity 0.6s ease; }
+.art {
+  --mid: calc(20% + var(--art-fade) * 24%);
+  position: absolute; inset: 0 0 0 auto; width: 58vw;
+  background: var(--art-large) var(--art-position) / cover no-repeat;
+  opacity: var(--art-opacity);
+  mask-image: linear-gradient(90deg, transparent 0, rgb(0 0 0 / 0.05) calc(var(--mid) * 0.4), rgb(0 0 0 / 0.3) calc(var(--mid) * 0.8), rgb(0 0 0 / 0.72) calc(var(--mid) * 1.2), #000 calc(var(--mid) * 1.7));
+}
+.art[data-entering] { opacity: 0; }
+.art[data-shown] { transition: opacity 0.6s ease; }
+/* Keeps the header icons and the theme name legible over bright artwork. */
+.artwork::after {
+  content: ''; position: absolute; inset: 0;
+  background:
+    linear-gradient(180deg, color-mix(in srgb, var(--bg) 82%, transparent), transparent 17%),
+    linear-gradient(0deg, color-mix(in srgb, var(--bg) 78%, transparent), transparent 20%);
+}
+
+@media (max-width: 1023px) {
+  .art { width: 66vw; background-image: var(--art-small); opacity: calc(var(--art-opacity) * 0.45); }
+}
+@media (max-width: 767px) {
+  .art {
+    inset: auto 0 0 0; width: 100%; height: 52dvh; opacity: calc(var(--art-opacity) * 0.6);
+    background-position: 78% 30%;
+    mask-image: linear-gradient(180deg, transparent, rgb(0 0 0 / 0.35) 30%, #000 65%);
+  }
+}
+
+[data-artwork='hidden'] .artwork { opacity: 0; }
+[data-focus] .artwork { opacity: calc(var(--user-art-opacity, 1) * 0.42); }
+[data-artwork='hidden'][data-focus] .artwork { opacity: 0; }

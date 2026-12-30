@@ -1,0 +1,16 @@
+---
+import { pagePath } from '../config/site';
+/** Links between the sections, at the foot of every page that scrolls. */
+const pages = [
+  ['/', 'Typing test', 'timed or by word count'],
+  ['/programming-typing-test', 'Programming', 'real code in 20 languages'],
+  ['/daily-typing-challenge', 'Daily challenge', 'one hard passage a day'],
+  ['/typing-games', 'Typing games', 'six short games'],
+].filter(([href]) => href !== pagePath(Astro.url));
+---
+<nav class="below pb-28" aria-label="More on keytempo">
+  <h2>more to type</h2>
+  <ul class="link-list">
+    {pages.map(([href, name, note]) => <li><a href={href}><strong>{name}</strong><span>{note}</span></a></li>)}
+  </ul>
+</nav>

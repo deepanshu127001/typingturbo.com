@@ -1,0 +1,81 @@
+---
+interface Props { daily?: boolean }
+const { daily = false } = Astro.props;
+const details = [
+  ['raw', 'raw wpm'], ['consistency', 'consistency'], ['duration', 'time'], ['keystrokes', 'keystrokes'],
+  ['correct', 'correct'], ['incorrect', 'incorrect'], ['corrected', 'corrected'], ['extra', 'extra'], ['missed', 'missed'],
+];
+const bars = [['missed-keys', 'most missed keys'], ['slow-keys', 'slowest keys'], ['slow-pairs', 'slowest pairs']];
+---
+<section id="results" hidden tabindex="-1" aria-label="Results" class="pb-28 outline-none">
+  <dl class="flex gap-12 md:gap-20">
+    <div><dt class="text-sm text-muted">wpm</dt><dd class="font-sans text-6xl leading-tight font-extrabold text-accent md:text-7xl" data-result="wpm"></dd><dd class="text-sm text-muted" data-delta="wpm"></dd><dd class="text-sm text-muted" id="best" hidden></dd></div>
+    <div><dt class="text-sm text-muted">accuracy</dt><dd class="font-sans text-6xl leading-tight font-extrabold md:text-7xl" data-result="accuracy"></dd><dd class="text-sm text-muted" data-delta="accuracy"></dd></div>
+  </dl>
+  <div class="mt-6 flex flex-wrap gap-x-8 gap-y-2 text-[0.94rem]">
+    <button type="button" class="text-action" id="next" hidden={daily}>next passage</button>
+    <button type="button" class="text-action" id="again">{daily ? 'try again' : 'same passage again'}</button>
+    <button type="button" class="text-action" id="copy-result">copy result</button>
+    <span class="flex items-baseline gap-3">
+      <button type="button" class="text-action" id="save-card">save image</button>
+      <select class="option field-sizing-content text-sm text-muted" id="card-format" aria-label="Image shape"><option>square</option><option>story</option><option>wide</option></select>
+    </span>
+  </div>
+
+  <div id="report" hidden>
+    <section class="report-part" id="suggestion" aria-labelledby="suggestion-title">
+      <h2 id="suggestion-title">practise next</h2>
+      <p class="mt-1 text-sm text-muted" id="suggestion-reason"></p>
+      <p class="mt-2 text-sm" id="suggestion-progress" hidden></p>
+      <div class="mt-5 grid gap-x-10 gap-y-7 md:grid-cols-2">
+        {[['paragraph', 'paragraph', 'start this paragraph'], ['drill', 'word drill', 'start this drill']].map(([id, title, action]) => (
+          <div data-exercise={id}>
+            <h3 class="text-sm text-muted">{title}</h3>
+            <p class="exercise-text mt-2"></p>
+            <button type="button" class:list={['text-action mt-2 text-[0.94rem]', id === 'paragraph' && 'text-accent']}>{action}</button>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <section class="report-part" id="timeline" aria-labelledby="timeline-title">
+      <h2 id="timeline-title">speed and mistakes over time</h2>
+      <p class="mt-1 text-sm text-muted">Raw wpm, averaged over neighbouring moments. Bars underneath count mistakes.</p>
+      <div class="chart mt-4" id="timeline-chart" tabindex="0" role="group" aria-label="Speed and mistakes over time. Use the left and right arrow keys to read each moment."></div>
+      <p class="sr-only" id="timeline-live" aria-live="polite"></p>
+    </section>
+
+    <section class="report-part" aria-labelledby="keyboard-title">
+      <div class="flex flex-wrap items-baseline justify-between gap-x-8">
+        <h2 id="keyboard-title">keyboard</h2>
+        <div class="flex gap-6 text-sm" role="group" aria-label="Colour keys by">
+          <button type="button" class="option" data-heat="mistakes">mistakes</button>
+          <button type="button" class="option" data-heat="pace">pace</button>
+        </div>
+      </div>
+      <div class="keyboard mt-4" id="keyboard" aria-hidden="true"></div>
+      <p class="heat-scale mt-4 text-xs text-muted" id="heat-scale" aria-hidden="true"><span></span><i></i><span></span></p>
+    </section>
+
+    <section class="report-part grid gap-x-10 gap-y-8 sm:grid-cols-3" aria-label="Keys and pairs">
+      {bars.map(([id, title]) => <div id={id}><h2>{title}</h2><p class="mt-1 text-xs text-muted" data-unit></p><ol class="mt-3"></ol></div>)}
+    </section>
+
+    <section class="report-part" id="trouble" aria-labelledby="trouble-title">
+      <h2 id="trouble-title">words that tripped you up</h2>
+      <ul class="mt-3 grid gap-x-10 md:grid-cols-2"></ul>
+    </section>
+  </div>
+
+  <section class="report-part" aria-labelledby="totals-title">
+    <h2 id="totals-title">totals</h2>
+    <dl class="mt-4 grid grid-cols-3 gap-x-8 gap-y-5 sm:grid-cols-5 lg:max-w-2xl">
+      {details.map(([key, label]) => <div><dt class="text-xs text-muted">{label}</dt><dd class="mt-1 text-lg tabular-nums" data-result={key}></dd></div>)}
+    </dl>
+  </section>
+
+  <details class="report-part" id="tables" hidden>
+    <summary class="text-sm text-muted hover:text-accent">charts as tables</summary>
+    <div class="mt-5 grid items-start gap-10 md:grid-cols-2"></div>
+  </details>
+</section>

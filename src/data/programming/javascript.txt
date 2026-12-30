@@ -1,0 +1,57 @@
+=== Debounce
+function debounce(callback, wait = 250) {
+  let timer = null;
+  return (...args) => {
+    clearTimeout(timer);
+    timer = setTimeout(() => callback(...args), wait);
+  };
+}
+
+const search = document.querySelector("#search");
+search.addEventListener("input", debounce((event) => {
+  console.log(`Searching: ${event.target.value}`);
+}, 300));
+=== Fetch with error handling
+async function loadUser(id) {
+  const response = await fetch(`/api/users/${id}`);
+  if (!response.ok) {
+    throw new Error(`Request failed: ${response.status}`);
+  }
+  const { name, email, roles = [] } = await response.json();
+  return { name, email, isAdmin: roles.includes("admin") };
+}
+
+loadUser(42)
+  .then((user) => console.log(user.name))
+  .catch((error) => console.error(error.message));
+=== Shopping cart totals
+const cart = [
+  { name: "Keyboard", price: 89.5, quantity: 1 },
+  { name: "Cable", price: 7.25, quantity: 3 },
+];
+
+const total = cart
+  .map(({ price, quantity }) => price * quantity)
+  .reduce((sum, value) => sum + value, 0);
+
+const discount = total > 100 ? 0.1 : 0;
+console.log(`Total: $${(total * (1 - discount)).toFixed(2)}`);
+=== Event emitter
+class Emitter {
+  #handlers = new Map();
+
+  on(name, handler) {
+    const list = this.#handlers.get(name) ?? [];
+    this.#handlers.set(name, [...list, handler]);
+    return () => this.off(name, handler);
+  }
+
+  off(name, handler) {
+    const list = this.#handlers.get(name) ?? [];
+    this.#handlers.set(name, list.filter((h) => h !== handler));
+  }
+
+  emit(name, payload) {
+    this.#handlers.get(name)?.forEach((h) => h(payload));
+  }
+}

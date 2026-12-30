@@ -1,0 +1,45 @@
+/* Results report */
+[data-results] main { overflow: hidden auto; scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--fg) 25%, transparent) transparent; }
+.report-part { margin-top: 3rem; }
+.report-part h2 { font-size: 1.05rem; font-weight: 700; }
+.exercise-text { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden; line-height: 1.7; }
+.exercise-text mark, .trouble-word mark { background: none; color: inherit; text-decoration: underline 2px var(--accent); text-underline-offset: 0.25em; }
+.trouble-word mark { text-decoration-color: var(--error); }
+
+.chart svg { display: block; width: 100%; overflow: visible; }
+.chart text { fill: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+.chart .grid { stroke: var(--color-line); }
+.chart .average { stroke: var(--muted); stroke-width: 1.5; stroke-dasharray: 6 4; }
+.chart .line { fill: none; stroke: var(--accent); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.chart .area { fill: var(--accent); opacity: 0.1; }
+.chart .mistake { fill: var(--error); }
+.chart .cross { stroke: var(--fg); opacity: 0.5; }
+.chart .dot { fill: var(--accent); stroke: var(--bg); stroke-width: 2; }
+
+.keyboard { --key: min(3.1rem, calc((100vw - 2 * var(--gutter)) / 12.5)); display: grid; gap: 4px; font-size: calc(var(--key) * 0.34); }
+.keyboard > div { display: flex; gap: 4px; }
+.key { display: grid; place-items: center; width: var(--key); height: calc(var(--key) * 0.9); border-radius: 4px; background: color-mix(in srgb, var(--heat, var(--fg)) var(--level, 5%), var(--bg)); }
+.key[data-unused] { color: var(--muted); }
+.key[data-space] { width: calc(var(--key) * 5.5); }
+.key:not([data-unused]):hover { outline: 2px solid var(--fg); }
+.heat-scale { display: flex; align-items: center; gap: 0.75rem; }
+.heat-scale i { width: 7rem; height: 8px; border-radius: 4px; background: linear-gradient(90deg, color-mix(in srgb, var(--heat) 5%, var(--bg)), color-mix(in srgb, var(--heat) 50%, var(--bg))); }
+
+.bar-row { display: grid; grid-template-columns: 2.6rem 1fr auto; align-items: center; gap: 0.6rem; padding: 0.3rem 0; font-size: 0.94rem; }
+.bar-row i { height: 8px; min-width: 3px; border-radius: 0 4px 4px 0; background: var(--accent); }
+.bar-row[data-mistakes] i { background: var(--error); }
+.bar-row span:last-child { min-width: 2rem; text-align: right; font-variant-numeric: tabular-nums; }
+
+#tables table { width: 100%; font-size: 0.82rem; font-variant-numeric: tabular-nums; }
+#tables caption { padding-bottom: 0.5rem; text-align: left; font-weight: 700; }
+#tables th { color: var(--muted); font-weight: 400; text-align: left; }
+#tables th, #tables td { padding: 0.25rem 0.75rem 0.25rem 0; border-bottom: 1px solid var(--color-line); }
+
+.tooltip { position: fixed; top: 0; left: 0; z-index: 30; max-width: 18rem; padding: 0.5rem 0.75rem; border-radius: 4px; background: var(--color-raised); color: var(--muted); box-shadow: 0 0 0 1px var(--color-line); font-size: 0.8rem; line-height: 1.5; pointer-events: none; }
+.tooltip strong { display: block; color: var(--fg); }
+
+@media (max-width: 1023px) {
+  /* The report scrolls over the artwork here, so the artwork steps back. */
+  [data-results] .artwork { opacity: calc(var(--user-art-opacity, 1) * 0.25); }
+  [data-results] footer { visibility: hidden; }
+}

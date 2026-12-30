@@ -1,0 +1,55 @@
+=== Data class and collections
+data class Task(
+    val title: String,
+    val priority: Int = 1,
+    val done: Boolean = false,
+)
+
+fun main() {
+    val tasks = listOf(
+        Task("Write tests", priority = 3),
+        Task("Fix build", priority = 5, done = true),
+    )
+    tasks.filterNot { it.done }
+        .sortedByDescending { it.priority }
+        .forEach { println("${it.priority}: ${it.title}") }
+}
+=== Sealed interface
+sealed interface NetworkResult<out T> {
+    data class Success<T>(val data: T) : NetworkResult<T>
+    data class Failure(val code: Int) : NetworkResult<Nothing>
+}
+
+fun <T> describe(result: NetworkResult<T>): String =
+    when (result) {
+        is NetworkResult.Success -> "Data: ${result.data}"
+        is NetworkResult.Failure -> "Error ${result.code}"
+    }
+=== Null safety
+class Address(val city: String?)
+class User(val name: String, val address: Address?)
+
+fun cityOf(user: User?): String =
+    user?.address?.city?.trim() ?: "Unknown"
+
+fun main() {
+    val user = User("Noor", Address(" Pune "))
+    println(cityOf(user))
+    println(cityOf(null))
+    user.address?.city?.let { println(it.length) }
+}
+=== Extension functions
+fun String.isPalindrome(): Boolean {
+    val clean = lowercase().filter { it.isLetterOrDigit() }
+    return clean == clean.reversed()
+}
+
+fun <T> List<T>.second(): T {
+    require(size >= 2) { "Need 2 items, found $size" }
+    return this[1]
+}
+
+fun main() {
+    println("Never odd or even".isPalindrome())
+    println(listOf(10, 20, 30).second())
+}

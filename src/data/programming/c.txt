@@ -1,0 +1,68 @@
+=== Swap with pointers
+#include <stdio.h>
+
+void swap(int *a, int *b) {
+    int temp = *a;
+    *a = *b;
+    *b = temp;
+}
+
+int main(void) {
+    int x = 3, y = 8;
+    swap(&x, &y);
+    printf("x = %d, y = %d\n", x, y);
+    return 0;
+}
+=== Dynamic array
+#include <stdlib.h>
+
+typedef struct {
+    int *data;
+    size_t size, capacity;
+} Vector;
+
+int vector_push(Vector *v, int value) {
+    if (v->size == v->capacity) {
+        size_t next = v->capacity ? v->capacity * 2 : 8;
+        int *data = realloc(v->data, next * sizeof(int));
+        if (!data) return -1;
+        v->data = data;
+        v->capacity = next;
+    }
+    v->data[v->size++] = value;
+    return 0;
+}
+=== String length and copy
+#include <stddef.h>
+
+size_t length(const char *text) {
+    const char *end = text;
+    while (*end != '\0') {
+        end++;
+    }
+    return (size_t)(end - text);
+}
+
+char *copy(char *target, const char *source) {
+    char *start = target;
+    while ((*target++ = *source++))
+        ;
+    return start;
+}
+=== Bubble sort
+#include <stdbool.h>
+
+void bubble_sort(int items[], int count) {
+    for (int i = 0; i < count - 1; i++) {
+        bool swapped = false;
+        for (int j = 0; j < count - i - 1; j++) {
+            if (items[j] > items[j + 1]) {
+                int temp = items[j];
+                items[j] = items[j + 1];
+                items[j + 1] = temp;
+                swapped = true;
+            }
+        }
+        if (!swapped) break;
+    }
+}

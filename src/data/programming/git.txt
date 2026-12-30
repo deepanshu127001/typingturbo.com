@@ -1,0 +1,35 @@
+=== Start a feature branch
+git clone git@github.com:example/shop.git
+cd shop
+git switch -c feature/checkout-form
+git status --short
+git add src/checkout.ts tests/checkout.test.ts
+git commit -m "Add checkout form validation"
+git push -u origin feature/checkout-form
+=== Undo things safely
+git restore src/app.ts
+git restore --staged package.json
+git commit --amend --no-edit
+git revert 4f2a9c1
+git reset --soft HEAD~1
+git stash push -m "half-done header"
+git stash pop
+git reflog -n 10
+=== Read the history
+git log --oneline --graph --all -n 20
+git log --author="Priya" --since="2 weeks ago"
+git log -S "calculateTax" -- src/billing.ts
+git show HEAD~2:README.md
+git diff main...feature/search --stat
+git blame -L 40,60 src/router.ts
+git shortlog -sn --no-merges
+=== Rebase and release
+git fetch --prune origin
+git rebase origin/main
+git add -A && git rebase --continue
+git push --force-with-lease
+git switch main && git pull --ff-only
+git merge --no-ff feature/search
+git tag -a v2.4.0 -m "Release 2.4.0"
+git push origin main --tags
+git branch -d feature/search

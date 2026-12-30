@@ -1,0 +1,27 @@
+---
+import type { Theme } from '../config/themes';
+import Header from './Header.astro';
+import Icon from './Icon.astro';
+import Settings from './Settings.astro';
+import ThemeGallery from './ThemeGallery.astro';
+interface Props {
+  theme: Theme;
+  /** The page has more below the first screen, so it scrolls. */
+  scroll?: boolean;
+}
+const { theme, scroll = false } = Astro.props;
+---
+<div class="artwork" id="artwork" aria-hidden="true"><div class="art" data-theme={theme.id}></div></div>
+<script is:inline>document.querySelector('.art').dataset.theme = document.documentElement.dataset.theme;</script>
+<div class="relative z-10 flex h-dvh flex-col pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]">
+  <Header />
+  <main class="stage w-full min-h-0 flex-1 px-(--gutter) pt-[min(6.5vh,5rem)]" data-scroll={scroll ? '' : undefined}>
+    <div class="stage-column w-(--column)"><slot /></div>
+  </main>
+  <footer class="chrome absolute right-(--gutter) bottom-6 flex items-center gap-2">
+    <button type="button" class="tracking-[0.12em] hover:text-accent" data-open="gallery" id="theme-name" title="Change theme">{theme.name}</button>
+    <button type="button" class="icon-button toggle -mr-2" id="artwork-toggle" aria-label="Background artwork" title="Background artwork" aria-pressed="true"><Icon name="artwork" /></button>
+  </footer>
+</div>
+<ThemeGallery />
+<Settings />

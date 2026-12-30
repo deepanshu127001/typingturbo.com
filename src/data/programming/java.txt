@@ -1,0 +1,70 @@
+=== Record and stream
+import java.util.List;
+
+record Student(String name, int score) {}
+
+class Grades {
+    public static void main(String[] args) {
+        var students = List.of(
+            new Student("Asha", 91),
+            new Student("Leo", 78));
+        double average = students.stream()
+            .mapToInt(Student::score)
+            .average()
+            .orElse(0.0);
+        System.out.printf("Average: %.1f%n", average);
+    }
+}
+=== Generic stack
+import java.util.ArrayList;
+import java.util.List;
+
+public class Stack<T> {
+    private final List<T> items = new ArrayList<>();
+
+    public void push(T item) {
+        items.add(item);
+    }
+
+    public T pop() {
+        if (items.isEmpty()) {
+            throw new IllegalStateException("Empty stack");
+        }
+        return items.remove(items.size() - 1);
+    }
+}
+=== Reverse a linked list
+class Node {
+    int value;
+    Node next;
+
+    Node(int value) {
+        this.value = value;
+    }
+
+    static Node reverse(Node head) {
+        Node previous = null;
+        while (head != null) {
+            Node next = head.next;
+            head.next = previous;
+            previous = head;
+            head = next;
+        }
+        return previous;
+    }
+}
+=== Read a file safely
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+
+class LineCounter {
+    static long count(String name) {
+        try (var lines = Files.lines(Path.of(name))) {
+            return lines.filter(l -> !l.isBlank()).count();
+        } catch (IOException e) {
+            System.err.println("Error: " + e.getMessage());
+            return -1;
+        }
+    }
+}

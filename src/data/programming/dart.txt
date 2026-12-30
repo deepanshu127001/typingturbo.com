@@ -1,0 +1,64 @@
+=== Class with named parameters
+class Recipe {
+  final String title;
+  final int minutes;
+  final List<String> steps;
+
+  const Recipe({
+    required this.title,
+    this.minutes = 30,
+    this.steps = const [],
+  });
+
+  Recipe copyWith({String? title, int? minutes}) => Recipe(
+    title: title ?? this.title,
+    minutes: minutes ?? this.minutes,
+    steps: steps,
+  );
+}
+=== Futures and errors
+Future<String> loadGreeting(String name) async {
+  await Future.delayed(const Duration(milliseconds: 200));
+  if (name.isEmpty) {
+    throw ArgumentError('A name is required');
+  }
+  return 'Hello, $name!';
+}
+
+Future<void> main() async {
+  try {
+    print(await loadGreeting('Ravi'));
+  } on ArgumentError catch (error) {
+    print('Failed: ${error.message}');
+  }
+}
+=== Streams
+Stream<int> countdown(int from) async* {
+  for (var i = from; i >= 0; i--) {
+    await Future.delayed(const Duration(seconds: 1));
+    yield i;
+  }
+}
+
+Future<void> main() async {
+  await for (final value in countdown(3)) {
+    print(value == 0 ? 'Go!' : '$value...');
+  }
+}
+=== Mixins and enums
+enum Level { debug, info, warning }
+
+mixin Logger {
+  Level get minimum => Level.info;
+
+  void log(String text, {Level level = Level.info}) {
+    if (level.index < minimum.index) return;
+    print('[${level.name.toUpperCase()}] $text');
+  }
+}
+
+class Server with Logger {
+  void start(int port) => log('Listening on $port');
+}
+
+void main() => Server().start(8080);

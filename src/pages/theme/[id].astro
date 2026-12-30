@@ -1,0 +1,13 @@
+---
+import Stage from '../../components/Stage.astro';
+import { THEMES, type Theme } from '../../config/themes';
+import MainLayout from '../../layouts/MainLayout.astro';
+export function getStaticPaths() {
+  return THEMES.map((theme) => ({ params: { id: theme.id }, props: { theme } }));
+}
+interface Props { theme: Theme }
+const { theme } = Astro.props;
+---
+<MainLayout title={`${theme.name} typing theme | keytempo`} description={`Take a typing test in the ${theme.name} theme on keytempo. No account, no tracking.`} theme={theme} canonical={`/theme/${theme.id}`}>
+  <Stage theme={theme} />
+</MainLayout>

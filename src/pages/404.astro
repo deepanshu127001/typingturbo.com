@@ -1,0 +1,15 @@
+---
+import Frame from '../components/Frame.astro';
+import MorePages from '../components/MorePages.astro';
+import { DEFAULT_THEME_ID, findTheme } from '../config/themes';
+import MainLayout from '../layouts/MainLayout.astro';
+const theme = findTheme(DEFAULT_THEME_ID)!;
+---
+<MainLayout title="Page not found | keytempo" description="This page does not exist." theme={theme}>
+  <Frame theme={theme} scroll>
+    <h1 class="page-title">Page not found</h1>
+    <p class="lede">There is nothing at this address. These pages are still here:</p>
+    <MorePages />
+  </Frame>
+</MainLayout>
+<script>import { initShell } from '../scripts/shell'; initShell({});</script>
