@@ -5,8 +5,14 @@ import { toWords } from '../engine/PassageSource';
 import Icon from './Icon.astro';
 // Rendered into the page so there is something to read before any script runs.
 // The client opens on this same first sentence.
-interface Props { track?: string; lead?: string[]; counter?: string }
-const { track, lead = toWords(passages[0], false), counter = String(DEFAULT_CONFIG.duration) } = Astro.props;
+interface Props {
+  track?: string;
+  lead?: string[];
+  counter?: string;
+  /** Characters in the longest line of code, so that the text can be sized to fit it. */
+  columns?: number;
+}
+const { columns, track, lead = toWords(passages[0], false), counter = String(DEFAULT_CONFIG.duration) } = Astro.props;
 // Code comes in lines; each starts at a word that carries its line break and indentation.
 const lines: { indent: number; blank: number; words: string[] }[] = [];
 if (track === 'code') {
@@ -26,7 +32,7 @@ const letters = (word: string) => Array.from(word);
     <p id="exercise" class="truncate text-sm whitespace-pre text-muted" hidden></p>
   </div>
   <div class="relative mt-4">
-    <div class="passage" id="passage" aria-hidden="true" data-code={track === 'code' ? '' : undefined}>
+    <div class="passage" id="passage" aria-hidden="true" data-code={track === 'code' ? '' : undefined} style={columns ? `--columns:${columns}` : undefined}>
       <div class="words">
         {track === 'code'
           ? lines.map(({ indent, blank, words }) => <div class="line" style={`--indent:${indent};--blank:${blank}`}>{words.map((word) => <span class="word">{letters(word).map((letter) => <span>{letter}</span>)}</span>)}</div>)
@@ -38,8 +44,8 @@ const letters = (word: string) => Array.from(word);
   </div>
   <div class="mt-7 flex h-10 items-center gap-4">
     <div class="restart relative -ml-2">
-      <button type="button" class="icon-button" id="restart" aria-label="Restart" aria-keyshortcuts={track === 'code' ? 'Escape' : 'Tab Escape'}><Icon name="restart" /></button>
-      <span class="restart-tip" aria-hidden="true">restart <kbd>{track === 'code' ? 'esc' : 'tab'}</kbd></span>
+      <button type="button" class="icon-button" id="restart" aria-label="Restart" aria-keyshortcuts="Tab Escape"><Icon name="restart" /></button>
+      <span class="restart-tip" aria-hidden="true">restart <kbd>tab</kbd></span>
     </div>
     <span id="hint" class="text-sm text-muted" hidden></span>
     <span id="caps" class="text-sm text-error" role="status" hidden>caps lock is on</span>

@@ -1,0 +1,72 @@
+---
+import Frame from '../components/Frame.astro';
+import Icon from '../components/Icon.astro';
+import MiniKeys from '../components/MiniKeys.astro';
+import MorePages from '../components/MorePages.astro';
+import { LESSONS, lessonPath } from '../config/lessons';
+import { DEFAULT_THEME_ID, findTheme } from '../config/themes';
+import MainLayout from '../layouts/MainLayout.astro';
+const theme = findTheme(DEFAULT_THEME_ID)!;
+---
+<MainLayout
+  title="Typing lessons: learn to touch type for free | TypingTurbo"
+  description={`${LESSONS.length} short typing lessons for beginners, from the home row to numbers and symbols. See which finger takes each key. No account.`}
+  theme={theme}
+  canonical="/typing-lessons"
+  preview="lessons"
+  trail={[['Typing lessons', '/typing-lessons']]}
+>
+  <Frame theme={theme} scroll>
+    <h1 class="page-title">Typing lessons</h1>
+    <p class="lede">Learn to type without looking down. Each lesson adds a few keys, shows which finger takes them, and uses only letters you have already met.</p>
+    <div class="course">
+      <a class="step step-main" id="course-next" href={lessonPath(LESSONS[0].id)}><span><strong>Start learning</strong><small>{LESSONS[0].name}</small></span><Icon name="arrow" /></a>
+      <div class="course-progress"><p><strong id="course-done">0</strong> of {LESSONS.length} learnt</p><div><i id="course-bar"></i></div></div>
+    </div>
+    <ol class="lesson-list">
+      {LESSONS.map((lesson, i) => (
+        <li style={`--n:${i}`}><a href={lessonPath(lesson.id)} data-lesson={lesson.id}>
+          <MiniKeys lesson={lesson} />
+          <span class="lesson-number"><span>{i + 1}</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.500" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path pathLength="1" d="m5 12.500 4.500 4.500L19 7.500" /></svg></span>
+          <strong>{lesson.name}</strong><small data-note>{lesson.tagline}</small>
+        </a></li>
+      ))}
+    </ol>
+    <section class="below">
+      <h2>how to use them</h2>
+      <ul class="notes">
+        <li>Start with the home row, even if you already type. Old habits hide there.</li>
+        <li>Ten minutes a day teaches your fingers more than an hour once a week.</li>
+        <li>Expect to be slower than usual at first. That passes once you stop looking at the keys.</li>
+        <li>Aim for 95% accuracy before the next lesson. Speed comes by itself.</li>
+      </ul>
+      <p>The lessons follow the standard QWERTY layout.</p>
+    </section>
+    <MorePages />
+  </Frame>
+</MainLayout>
+<script>
+  import { LESSONS, lessonPath } from '../config/lessons';
+  import { $, $$ } from '../scripts/dom';
+  import { lessonProgress, PASS } from '../scripts/lesson-progress';
+  import { initShell } from '../scripts/shell';
+  initShell({});
+  const progress = lessonProgress();
+  const learnt = (id: string) => (progress.get(id) ?? 0) >= PASS;
+  for (const link of $$('[data-lesson]')) {
+    const accuracy = progress.get(link.dataset.lesson!);
+    if (accuracy === undefined) continue;
+    link.toggleAttribute('data-done', accuracy >= PASS);
+    $('[data-note]', link).textContent = accuracy >= PASS ? `learnt, ${Math.floor(accuracy)}% accuracy` : `${Math.floor(accuracy)}% so far, ${PASS}% to pass`;
+  }
+  const done = LESSONS.filter(({ id }) => learnt(id)).length;
+  const next = LESSONS.find(({ id }) => !learnt(id));
+  $('#course-done').textContent = String(done);
+  $('#course-bar').style.transform = `scaleX(${done / LESSONS.length})`;
+  if (progress.size) {
+    const button = $<HTMLAnchorElement>('#course-next');
+    button.href = next ? lessonPath(next.id) : '/';
+    $('strong', button).textContent = next ? 'Carry on' : 'Take a real test';
+    $('small', button).textContent = next ? next.name : 'all lessons learnt';
+  }
+</script>

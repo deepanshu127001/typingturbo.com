@@ -1,5 +1,5 @@
 import type { Word } from '../engine/TypingEngine';
-import { $ } from './dom';
+import { $, root } from './dom';
 
 /** Draws the passage and caret. Only the letters of the word being typed are ever touched. */
 export class PassageView {
@@ -31,6 +31,14 @@ export class PassageView {
     this.append(words);
     this.refresh();
     this.caret.dataset.idle = '';
+  }
+
+  /** The words in view fade in one after another. Nothing waits for it, so typing can start at once. */
+  arrive(): void {
+    if (root.dataset.motion === 'reduced') return;
+    this.elements.slice(0, 40).forEach((element, i) =>
+      element.animate({ opacity: [0, 1], transform: ['translateY(0.35em)', 'none'] }, { duration: 380, delay: i * 11, easing: 'cubic-bezier(0.2, 0.7, 0.2, 1)', fill: 'backwards' }),
+    );
   }
 
   append(words: Word[]): void {

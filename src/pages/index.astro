@@ -1,9 +1,14 @@
 ---
+import AboutTest from '../components/AboutTest.astro';
+import MorePages from '../components/MorePages.astro';
 import Stage from '../components/Stage.astro';
 import { DEFAULT_THEME_ID, findTheme, THEMES } from '../config/themes';
 import MainLayout from '../layouts/MainLayout.astro';
 const theme = findTheme(DEFAULT_THEME_ID)!;
 ---
-<MainLayout title="TypingTurbo: a quiet, cinematic typing test" description={`Start typing and see your speed and accuracy. ${THEMES.length} illustrated themes, no account, no tracking.`} theme={theme} canonical="/">
-  <Stage theme={theme} />
+<MainLayout title="Typing test: check your speed and accuracy | TypingTurbo" description={`A free typing test that shows your wpm, accuracy and weakest keys, then builds practice from them. ${THEMES.length} illustrated themes, no account, no tracking.`} theme={theme} canonical="/" preview="home">
+  <Stage theme={theme}>
+    <AboutTest />
+    <MorePages />
+  </Stage>
 </MainLayout>

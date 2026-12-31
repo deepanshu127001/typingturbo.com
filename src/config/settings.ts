@@ -40,7 +40,7 @@ export const DEFAULT_SETTINGS: Readonly<Settings> = {
   font: 'JetBrains Mono',
   fontSize: 32,
   lineHeight: 1.65,
-  sound: false,
+  sound: true,
   soundProfile: 'theme',
   errorSound: true,
   volume: 50,

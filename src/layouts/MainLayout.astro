@@ -9,16 +9,19 @@ interface Props {
   theme: Theme;
   /** Left out on pages that search engines should not list. */
   canonical?: string;
+  /** The picture shown when a link is shared: a file in public/og. Without it the theme's artwork is used. */
+  preview?: 'home' | 'programming' | 'daily' | 'games' | 'lessons';
   /** Names and paths of the pages leading here, this one last. */
   trail?: [string, string][];
 }
-const { title, description, theme, canonical, trail } = Astro.props;
+const { title, description, theme, canonical, preview, trail } = Astro.props;
 const absolute = (path: string) => new URL(path, SITE.url).href;
 const breadcrumbs = trail && {
   '@context': 'https://schema.org',
   '@type': 'BreadcrumbList',
   itemListElement: [[SITE.name, '/'], ...trail].map(([name, path], i) => ({ '@type': 'ListItem', position: i + 1, name, item: absolute(path) })),
 };
+const picture = preview ? `/og/${preview}.jpg` : `${theme.wallpaper}-1600.webp`;
 const ids = THEMES.map((t) => t.id);
 ---
 <!doctype html>
@@ -33,7 +36,12 @@ const ids = THEMES.map((t) => t.id);
     <meta property="og:description" content={description} />
     {canonical && <meta property="og:url" content={absolute(canonical)} />}
     <meta property="og:type" content="website" />
-    <meta property="og:image" content={new URL(`${theme.wallpaper}-1600.webp`, SITE.url).href} />
+    <meta property="og:site_name" content={SITE.name} />
+    <meta property="og:image" content={absolute(picture)} />
+    {preview && <><meta property="og:image:width" content="1200" /><meta property="og:image:height" content="630" /></>}
+    <meta property="og:image:alt" content={title} />
+    <meta name="twitter:card" content="summary_large_image" />
+    {canonical === '/' && <script type="application/ld+json" is:inline set:html={JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebSite', name: SITE.name, url: absolute('/') })} />}
     {breadcrumbs && <script type="application/ld+json" is:inline set:html={JSON.stringify(breadcrumbs)} />}
     <meta name="theme-color" content={theme.background} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />

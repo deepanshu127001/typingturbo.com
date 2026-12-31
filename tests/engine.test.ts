@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { COMMON_WORDS, DEFAULT_CONFIG, LANGUAGES, parseConfig, pickConfig, writeConfig } from '../src/config/modes';
+import { seeded } from '../src/engine/Daily';
+import { COMMON_WORDS, DEFAULT_CONFIG, LANGUAGES, parseConfig, pickConfig, readRace, writeRace, writeConfig } from '../src/config/modes';
 import { cleanSettings } from '../src/config/settings';
 import common from '../src/data/words/common.json';
 import { commonSentences, PassageSource, toWords } from '../src/engine/PassageSource';
@@ -153,6 +154,21 @@ describe('saved data', () => {
   it('prefers a shared link over the last test used', () => {
     expect(pickConfig(new URLSearchParams('theme=solo'), 'duration=60')).toMatchObject({ mode: 'time', duration: 60 });
     expect(pickConfig(new URLSearchParams('mode=words&words=10'), 'duration=60')).toMatchObject({ mode: 'words', words: 10, duration: 30 });
+  });
+});
+
+describe('challenge links', () => {
+  it('deal the same text to a friend, however far they get', () => {
+    const race = { seed: 3_987_654_321, wpm: 62, opening: true };
+    expect(readRace(writeRace(race))).toEqual(race);
+    const deal = (seed: number) => new PassageSource(['One a.', 'Two b.', 'Three c.', 'Four d.', 'Five e.'], { punctuation: false, numbers: true }, true, seeded(seed)).take(60);
+    expect(deal(race.seed)).toEqual(deal(readRace(writeRace(race))!.seed));
+    expect(deal(1)).not.toEqual(deal(2));
+  });
+
+  it('ignores broken ones, and never mixes them with the last test used', () => {
+    for (const broken of [null, '', 'x', 'a.0.1', 'a.62.2', '<b>.62.1', 'a.6200.1']) expect(readRace(broken)).toBeUndefined();
+    expect(pickConfig(new URLSearchParams('race=a.62.1'), 'duration=60').duration).toBe(30);
   });
 });
 

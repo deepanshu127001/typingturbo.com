@@ -12,6 +12,7 @@ export const settings: Settings = {
 };
 
 let audio: AudioEngine | undefined;
+let Engine: typeof AudioEngine | undefined;
 let context: AudioContext | undefined;
 
 export function updateSettings(change: Partial<Settings>): void {
@@ -43,18 +44,24 @@ export function updateSettings(change: Partial<Settings>): void {
 /** Browsers, Safari above all, only let audio start or resume directly inside a click or key press. */
 function unlockAudio(): void {
   if (!settings.sound) return;
+  // Sound is on from the start, but a page may not make any before its visitor has done something.
+  if (!context && navigator.userActivation?.hasBeenActive === false) return;
   context ??= new AudioContext();
+  // Built inside the key press itself, so that the very first key is heard.
+  if (Engine && !audio) {
+    audio = new Engine(context);
+    audio.volume = settings.volume;
+  }
   if (context.state !== 'running') context.resume().catch(() => undefined);
 }
 for (const type of ['pointerup', 'click', 'keydown']) document.addEventListener(type, unlockAudio, { capture: true, passive: true });
 
-/** The audio code is only fetched once sound is switched on. */
+/** The audio code is only fetched while sound is on, and waits for the first key or click. */
 async function loadAudio(): Promise<void> {
   unlockAudio(); // before the first await, while still inside the click
   if (audio) return;
-  const { AudioEngine } = await import('../engine/AudioEngine');
-  audio ??= new AudioEngine((context ??= new AudioContext()));
-  audio.volume = settings.volume;
+  Engine = (await import('../engine/AudioEngine')).AudioEngine;
+  unlockAudio();
 }
 
 export function playKey(ok: boolean): void {

@@ -5,7 +5,7 @@ import { toWords } from '../engine/PassageSource';
 import { $, root } from '../scripts/dom';
 import { playKey } from '../scripts/preferences';
 import { addRun } from '../scripts/history';
-import { celebrate, closeMenu, initShell, setRunning } from '../scripts/shell';
+import { celebrate, closeMenu, initShell, setRunning, tabRestarts } from '../scripts/shell';
 import { readSaved, save } from '../scripts/storage';
 import { Effects } from './fx';
 import type { Game, StartGame } from './game';
@@ -45,6 +45,8 @@ let resumedAt = 0;
 let lastFrame = 0;
 let frameId = 0;
 let endedAt = 0;
+/** Counts games, so that a late effect of one that was restarted cannot touch the next. */
+let turn = 0;
 
 const clock = (): number => played + (state === 'playing' ? performance.now() - resumedAt : 0);
 
@@ -59,8 +61,10 @@ function show(next: State): void {
 
 function begin(): void {
   played = 0;
+  const mine = ++turn;
   fx.reset();
   field.replaceChildren();
+  $('#hud').replaceChildren();
   show('playing');
   resumedAt = performance.now();
   live.textContent = '';
@@ -71,6 +75,7 @@ function begin(): void {
     best,
     clock,
     hud: (figures) => {
+      if (mine !== turn) return;
       const hud = $('#hud');
       while (hud.children.length < figures.length) {
         const entry = document.createElement('div');
@@ -83,8 +88,8 @@ function begin(): void {
         if (figure.textContent !== value) figure.textContent = value;
       });
     },
-    sound: playKey,
-    over,
+    sound: (ok) => mine === turn && playKey(ok),
+    over: (score, note) => mine === turn && over(score, note),
     fx,
   });
   resume();
@@ -188,10 +193,18 @@ document.addEventListener('keydown', (event) => {
   if (document.querySelector('dialog[open]') || event.metaKey || event.ctrlKey || event.altKey) return;
   if (event.key === 'Escape') {
     if (!closeMenu() && state !== 'ready') {
+      turn++;
       show('ready');
       field.replaceChildren();
       $('#hud').replaceChildren();
     }
+    return;
+  }
+  if (tabRestarts(event, input)) {
+    event.preventDefault();
+    if (event.repeat) return;
+    begin();
+    if (root.dataset.motion !== 'reduced') $('#arena').animate({ opacity: [0, 1], transform: ['scale(0.985)', 'none'] }, { duration: 420, easing: 'cubic-bezier(0.2, 0.7, 0.2, 1)' });
     return;
   }
   const idle = event.target === document.body || event.target === input;

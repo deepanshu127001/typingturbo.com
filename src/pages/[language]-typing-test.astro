@@ -14,6 +14,7 @@ const { language } = Astro.props;
 const { id, name } = language;
 const theme = findTheme(DEFAULT_THEME_ID)!;
 const snippets = snippetsFor(id);
+const columns = Math.max(...snippets.flatMap(({ code }) => code.split('\n').map((line) => line.trimEnd().length)));
 const lead = codeWords(snippets[0].code);
 // "<" is escaped so that a snippet holding "</script>" cannot end the data early.
 const data = JSON.stringify({ language: name, snippets }).replaceAll('<', '\\u003c');
@@ -22,10 +23,10 @@ const data = JSON.stringify({ language: name, snippets }).replaceAll('<', '\\u00
   title={`${name} typing test: practise real code | TypingTurbo`}
   description={`Type real ${name} code and see your speed, accuracy and weakest symbols. ${snippets.length} snippets, timed or untimed. Free, no account.`}
   theme={theme}
-  canonical={languagePath(id)}
+  canonical={languagePath(id)} preview="programming"
   trail={[['Programming typing test', '/programming-typing-test'], [`${name} typing test`, languagePath(id)]]}
 >
-  <Stage theme={theme} track="code" lead={lead} counter={String(lead.length)}>
+  <Stage theme={theme} track="code" lead={lead} counter={String(lead.length)} columns={columns}>
     <Fragment slot="top">
       <h1 class="page-title chrome chrome-hide flex items-center gap-3"><LanguageIcon id={id} class="h-10 w-10" />{name} typing test</h1>
       <div class="chrome chrome-hide mt-4 flex flex-wrap items-center gap-x-6 gap-y-1 text-[0.9rem]" role="toolbar" aria-label="Test options">
@@ -42,7 +43,7 @@ const data = JSON.stringify({ language: name, snippets }).replaceAll('<', '\\u00
     <section class="below">
       <h2>about this test</h2>
       <p>{language.intro}</p>
-      <p>Press Enter at the end of each line. Indentation is filled in for you. The symbols you will meet most here:</p>
+      <p>Press Enter at the end of each line and Tab to restart. Indentation is filled in for you. The symbols you will meet most here:</p>
       <p class="symbols">{topSymbols(snippets, 10).map((s) => <kbd>{s}</kbd>)}</p>
       <h2>typing {name}</h2>
       <ul class="notes">{language.tips.map((tip) => <li>{tip}</li>)}</ul>

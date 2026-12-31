@@ -16,7 +16,7 @@ const theme = findTheme(DEFAULT_THEME_ID)!;
   title={`${game.name}: free typing game | TypingTurbo`}
   description={game.description}
   theme={theme}
-  canonical={gamePath(game.id)}
+  canonical={gamePath(game.id)} preview="games"
   trail={[['Typing games', '/typing-games'], [game.name, gamePath(game.id)]]}
 >
   <Frame theme={theme} scroll>
@@ -45,7 +45,7 @@ const theme = findTheme(DEFAULT_THEME_ID)!;
     <section class="below">
       <h2>how to play</h2>
       <ul class="notes">{game.rules.map((rule) => <li>{rule}</li>)}</ul>
-      <p>Press Escape to start over. Leaving the page or opening a panel pauses the game.</p>
+      <p>Press Tab to restart at any time, or Escape to stop. Leaving the page or opening a panel pauses the game.</p>
       <h2>what it trains</h2>
       <p>{game.trains}</p>
     </section>

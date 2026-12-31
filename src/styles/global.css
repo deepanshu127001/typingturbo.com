@@ -127,3 +127,37 @@ select option { background: var(--bg); color: var(--fg); }
 }
 
 [data-motion='reduced'] *, [data-motion='reduced'] *::before, [data-motion='reduced'] *::after, [data-motion='reduced'] { transition-duration: 0s !important; animation: none !important; }
+
+/* The name types itself out under the pointer: a caret runs along it, leaving an underline behind. */
+.logo .logo-letter { position: relative; }
+.logo .logo-letter::before { content: ''; position: absolute; right: -0.08em; top: 0.14em; bottom: 0.1em; width: 2px; background: var(--accent); opacity: 0; }
+.logo .logo-letter::after { content: ''; position: absolute; inset: auto -0.01em -0.1em; height: 2px; background: var(--accent); transform: scaleX(0); transform-origin: 0 50%; transition: transform 0.2s ease; }
+.logo:is(:hover, :focus-visible) .logo-letter { animation: type-key 0.01s linear calc(var(--i) * 55ms) backwards; }
+.logo:is(:hover, :focus-visible) .logo-letter::before { animation: caret-pass 55ms linear calc(var(--i) * 55ms); }
+.logo:is(:hover, :focus-visible) .logo-letter:last-child::before { animation: caret-rest 1s linear 0.55s infinite; }
+.logo:is(:hover, :focus-visible) .logo-letter::after { transform: scaleX(1); transition: transform 55ms linear calc(var(--i) * 55ms); }
+.logo:is(:hover, :focus-visible) svg path { animation: tap 0.2s ease-out 3; }
+.logo svg path:nth-child(2) { animation-delay: 0.07s !important; }
+.logo svg path:nth-child(3) { animation-delay: 0.14s !important; }
+@keyframes type-key { from { opacity: 0; } }
+@keyframes caret-pass { from, to { opacity: 1; } }
+@keyframes caret-rest { 0%, 50% { opacity: 1; } 51%, 100% { opacity: 0; } }
+@keyframes tap { 40% { transform: translateY(2.5px); stroke: var(--accent); } }
+
+/* The way to everything besides the test. */
+.more-button { display: flex; align-items: center; gap: 0.5rem; padding-block: 0.5rem; white-space: nowrap; }
+.more-button .game-icon { width: 1.35rem; height: 1.35rem; color: var(--accent); }
+.more-button:hover, .more-button[aria-expanded='true'] { color: var(--accent); }
+.more-button > svg:last-child { transition: transform 0.2s ease; }
+.more-button[aria-expanded='true'] > svg:last-child { transform: rotate(180deg); }
+.more-button .game-icon, #more-menu .game-icon { stroke-width: 3.2; }
+#more-menu { position: absolute; top: 100%; left: 0; width: 20rem; max-width: calc(100vw - 2rem); padding-block: 0.5rem; background: var(--bg); box-shadow: 0 0 0 1px var(--color-line), 0 1.2rem 3rem rgb(0 0 0 / 0.3); }
+#more-menu:not([hidden]) { animation: menu-open 0.18s ease-out; }
+#more-menu li > * { display: flex; align-items: center; gap: 1rem; width: 100%; padding: 0.7rem 1.2rem; text-align: left; transition: background 0.15s ease; }
+#more-menu svg { flex: none; width: 1.5rem; height: 1.5rem; color: var(--accent); transition: transform 0.2s ease; }
+#more-menu strong { display: block; font-family: var(--font-sans); font-weight: 800; line-height: 1.4; }
+#more-menu small { display: block; font-size: 0.78rem; line-height: 1.4; color: var(--muted); }
+#more-menu li > :hover { background: color-mix(in srgb, var(--accent) 12%, transparent); }
+#more-menu li > :hover svg { transform: translateX(3px) scale(1.12); }
+@keyframes menu-open { from { opacity: 0; transform: translateY(-0.4rem); } }
+@media (max-width: 639px) { #more-menu { position: fixed; top: 4rem; left: 1rem; } }

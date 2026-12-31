@@ -41,7 +41,7 @@ export function clampInt(value: unknown, limits: { min: number; max: number }, f
   return Math.min(limits.max, Math.max(limits.min, n));
 }
 
-const CONFIG_KEYS = ['mode', 'duration', 'words', 'punctuation', 'numbers', 'language', 'text'];
+const CONFIG_KEYS = ['mode', 'duration', 'words', 'punctuation', 'numbers', 'language', 'text', 'race'];
 
 /** A shared link decides the test; otherwise the last one used comes back. */
 export function pickConfig(query: URLSearchParams, saved: string): TestConfig {
@@ -73,6 +73,22 @@ export function writeConfig(config: TestConfig, query: URLSearchParams): void {
   set('numbers', config.numbers && '1');
   set('language', config.language !== DEFAULT_CONFIG.language && config.language);
   set('text', config.text === 'common' && 'common');
+}
+
+/** A friend's challenge: the seed deals out the same text again, and wpm is the speed to beat. */
+export interface Race {
+  seed: number;
+  wpm: number;
+  /** The first test of a visit opens on a fixed sentence, so the text depends on this too. */
+  opening: boolean;
+}
+
+export const writeRace = ({ seed, wpm, opening }: Race): string => `${seed.toString(36)}.${wpm}.${opening ? 1 : 0}`;
+
+export function readRace(text: string | null): Race | undefined {
+  const parts = /^([0-9a-z]{1,7})\.([1-9]\d{0,2})\.([01])$/.exec(text ?? '');
+  if (!parts) return undefined;
+  return { seed: parseInt(parts[1], 36), wpm: Number(parts[2]), opening: parts[3] === '1' };
 }
 
 export function formatDuration(seconds: number): string {

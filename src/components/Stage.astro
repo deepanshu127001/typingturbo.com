@@ -8,17 +8,24 @@ import TypingControls from './TypingControls.astro';
 interface Props {
   theme: Theme;
   /** Pages with a text of their own; the slots then hold their title, controls and further content. */
-  track?: 'code' | 'daily';
+  track?: 'code' | 'daily' | 'lesson';
   /** Words to show before any script runs. */
   lead?: string[];
   counter?: string;
+  /** Characters in the longest line of code. */
+  columns?: number;
+  /** Where to go after this page's test. */
+  next?: { name: string; href: string };
 }
-const { theme, track, lead, counter } = Astro.props;
+const { theme, track, lead, counter, columns, next } = Astro.props;
+// The home page has text below its test, which stays out of sight until someone scrolls.
+const home = !track && Astro.slots.has('default');
 ---
-<Frame theme={theme} scroll={Boolean(track)}>
-  <div class:list={{ 'first-screen': track }}>
+<Frame theme={theme} scroll={home ? 'home' : Boolean(track)}>
+  <div class:list={{ 'first-screen': track || home }}>
     {track ? <slot name="top" /> : <><h1 class="sr-only">Typing test</h1><TypingControls /></>}
-    <div class={track ? 'mt-7' : 'mt-[min(5vh,3.25rem)]'}><TypingArea track={track} lead={lead} counter={counter} /><Results daily={track === 'daily'} /></div>
+    <div class={track ? 'mt-7' : 'mt-[min(5vh,3.25rem)]'}><TypingArea track={track} lead={lead} counter={counter} columns={columns} /><slot name="under" /><Results daily={track === 'daily'} next={next} /></div>
+    {home && <a class="cue chrome chrome-hide" href="#about">how speed is measured</a>}
   </div>
   <slot />
 </Frame>

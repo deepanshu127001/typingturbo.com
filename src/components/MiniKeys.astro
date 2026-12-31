@@ -1,0 +1,19 @@
+---
+import type { Lesson } from '../config/lessons';
+import { learnt } from '../engine/Lesson';
+/** A tiny keyboard that shows what a lesson teaches: new keys glow, known ones are lit, the rest are faint. */
+interface Props { lesson: Lesson }
+const { lesson } = Astro.props;
+const known = learnt(lesson);
+const rows: [string, number][] = [['1234567890-', 0], ['qwertyuiop', 6], ["asdfghjkl;'", 9], ['zxcvbnm,./', 15]];
+const shift = lesson.kind === 'capitals';
+let order = 0;
+const keys = rows.flatMap(([row, inset], y) => [...row].map((key, x) => {
+  const fresh = lesson.keys.includes(key);
+  return { x: inset + x * 12, y: y * 12, state: fresh ? 'new' : known.includes(key) ? 'known' : undefined, i: fresh ? order++ : 0 };
+}));
+---
+<svg class="mini-keys" viewBox="-1 -1 142 48" aria-hidden="true">
+  {keys.map(({ x, y, state, i }) => <rect x={x} y={y} width="10" height="10" rx="2" class={state} style={state === 'new' ? `--i:${i}` : undefined} />)}
+  <rect x="0" y="36" width="13" height="10" rx="2" class={shift ? 'new' : undefined} style="--i:0" />
+</svg>

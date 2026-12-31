@@ -49,7 +49,7 @@ export function streak(results: Record<string, DailyResult>, today: string): num
 }
 
 /** mulberry32: small, and identical in every browser. */
-function seeded(seed: number): () => number {
+export function seeded(seed: number): () => number {
   let state = seed | 0;
   return () => {
     state = (state + 0x6d2b79f5) | 0;

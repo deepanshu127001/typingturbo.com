@@ -1,0 +1,33 @@
+---
+import type { Lesson } from '../config/lessons';
+import { FINGERS, learnt } from '../engine/Lesson';
+/** The keyboard and hands under a lesson. The next key and its finger light up; script presses them. */
+interface Props { lesson: Lesson }
+const { lesson } = Astro.props;
+const wide = lesson.kind === 'numbers' || lesson.kind === 'symbols';
+const shift = lesson.kind === 'capitals' || lesson.kind === 'symbols';
+const rows = [...(wide ? ['1234567890-'] : []), 'qwertyuiop', "asdfghjkl;'", 'zxcvbnm,./'];
+const known = learnt(lesson);
+const names = FINGERS.map(([name]) => name);
+let order = 0;
+---
+<div class="lesson-keys" id="lesson-keys" data-lesson={lesson.id} data-wide={wide ? '' : undefined} aria-hidden="true">
+  <div class="keyboard">
+    {rows.map((row, i) => (
+      <div style={`padding-left: calc(var(--key) * ${[0, 0.5, 0.75, 1.25][i + (wide ? 0 : 1)] - (shift && i === rows.length - 1 ? 1.25 : 0)})`}>
+        {shift && i === rows.length - 1 && <span class="key" data-shift data-key="shift-left">shift</span>}
+        {[...row].map((key) => {
+          const fresh = lesson.keys.includes(key);
+          return <span class="key" data-key={key} data-unused={known.includes(key) ? undefined : ''} data-new={fresh ? '' : undefined} data-bump={'fj'.includes(key) ? '' : undefined} style={fresh ? `--i:${order++}` : undefined}>{key}</span>;
+        })}
+        {shift && i === rows.length - 1 && <span class="key" data-shift data-key="shift-right">shift</span>}
+      </div>
+    ))}
+    <div style="padding-left: calc(var(--key) * 2.75)"><span class="key" data-space data-key=" "></span></div>
+  </div>
+  <div class="hands">
+    <div class="hand">{names.slice(0, 4).map((name) => <i data-finger={name}></i>)}<i data-finger="thumb"></i></div>
+    <p id="lesson-finger"></p>
+    <div class="hand"><i data-finger="thumb"></i>{names.slice(4).map((name) => <i data-finger={name}></i>)}</div>
+  </div>
+</div>

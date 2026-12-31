@@ -1,6 +1,7 @@
-import { DEFAULT_CONFIG, formatDuration, pickConfig, TIME_OPTIONS, WORD_OPTIONS, writeConfig, type Language, type TestConfig } from '../config/modes';
+import { DEFAULT_CONFIG, formatDuration, pickConfig, readRace, TIME_OPTIONS, WORD_OPTIONS, writeConfig, writeRace, type Language, type Race, type TestConfig } from '../config/modes';
 import english from '../data/passages/english.json';
 import { analyse, type Analysis, type Targets } from '../engine/Analysis';
+import { seeded } from '../engine/Daily';
 import { buildDrill, buildParagraph } from '../engine/Exercise';
 import { commonSentences, PassageSource } from '../engine/PassageSource';
 import { summarise, type Summary } from '../engine/Statistics';
@@ -9,7 +10,7 @@ import { TypingEngine, wordText } from '../engine/TypingEngine';
 import { $, $$, root } from './dom';
 import { playKey, settings } from './preferences';
 import { addRun } from './history';
-import { celebrate, closeMenu, initShell, openPanel, setRunning } from './shell';
+import { celebrate, closeMenu, initShell, openPanel, setRunning, tabRestarts } from './shell';
 import { readSaved, save } from './storage';
 import { currentTheme } from './theme';
 import type { CardFormat } from './share';
@@ -31,6 +32,7 @@ const SENTINEL = ' ';
 const track: Track | undefined =
   test.dataset.track === 'code' ? (await import('./code-track')).track
   : test.dataset.track === 'daily' ? (await import('./daily-track')).track
+  : test.dataset.track === 'lesson' ? (await import('./lesson-track')).track
   : undefined;
 const view = new PassageView();
 const passages: Partial<Record<Language, string[]>> = { english };
@@ -39,7 +41,13 @@ let customWords: string[] = [];
 let engine: TypingEngine;
 let timer: Timer | undefined;
 let source: PassageSource;
+let opened = false;
 let firstLoad = true;
+/** Deals out the text on screen, so that a friend can be sent the same one. */
+let deal = { seed: 0, opening: false };
+/** A friend's challenge, from the link that opened this page. It lasts until another text is asked for. */
+let race: Race | undefined;
+let invited = track ? undefined : readRace(new URLSearchParams(location.search).get('race'));
 let finishedAt = 0;
 let loadId = 0;
 /** Kept by kind of test, so a sprint is never compared with a long test. */
@@ -72,9 +80,21 @@ async function newTest(): Promise<void> {
   if (id !== loadId) return;
   const common = config.text === 'common' ? (await import('../data/words/common.json')).default[config.language] : undefined;
   if (id !== loadId) return;
-  source = new PassageSource(common ? commonSentences(common) : sentences, config, firstLoad && !common);
+  race = invited;
+  invited = undefined;
+  deal = race ?? { seed: Math.floor(Math.random() * 2 ** 32), opening: firstLoad && !common };
+  const random = seeded(deal.seed);
+  source = new PassageSource(common ? commonSentences(common, random) : sentences, config, deal.opening, random);
   firstLoad = false;
   setExercise(undefined);
+  if (race) {
+    $('#exercise').hidden = false;
+    $('#exercise').textContent = `a friend typed this at ${race.wpm} wpm`;
+  } else if (new URLSearchParams(location.search).has('race')) {
+    const url = new URL(location.href);
+    url.searchParams.delete('race');
+    history.replaceState(null, '', url);
+  }
   if (config.mode === 'custom') setUp(customWords);
   else if (config.mode === 'words') setUp(source.take(config.words).slice(0, config.words));
   else setUp(source.take(FIRST_BATCH));
@@ -111,9 +131,13 @@ function setUp(words: string[]): void {
       move: (index) => {
         view.move(index);
         if (!timed) counter.textContent = String(engine.words.length - index);
+        track?.progress?.(index / engine.words.length);
       },
       append: (added) => view.append(added),
-      key: (stroke) => playKey(stroke.ok),
+      key: (stroke) => {
+        playKey(stroke.ok);
+        track?.typed?.(stroke);
+      },
       finish: showResults,
     },
   );
@@ -122,12 +146,24 @@ function setUp(words: string[]): void {
   results.hidden = true;
   delete root.dataset.results;
   test.hidden = false;
-    counter.textContent = timed ? clock(config.duration) : String(words.length);
+  counter.textContent = timed ? clock(config.duration) : String(words.length);
+  track?.progress?.(0);
   $('#passage-text').textContent = words.slice(0, 40).join(' ').trim();
   view.load(engine.words);
+  // The page opens still; every text after that settles in softly.
+  if (opened) view.arrive();
+  opened = true;
+  showNext();
   input.value = SENTINEL;
   if (!touch || document.activeElement === input) focusInput();
   showHint();
+}
+
+/** Lessons point at the next key. */
+function showNext(): void {
+  if (!track?.next) return;
+  const word = engine.active;
+  track.next(engine.state === 'results' ? undefined : (word.target[word.typed.length] ?? ' '));
 }
 
 const repeatTest = (): void => setUp(engine.words.map(wordText));
@@ -137,8 +173,11 @@ const clock = (seconds: number): string => (track ? `${Math.floor(seconds / 60)}
 
 /** Restart keeps the passage you were on; pressing it on an untouched test deals a new one. */
 function restart(): void {
-  if (engine.state === 'running' || (exercise && engine.state === 'ready')) repeatTest();
+  const kept = engine.state === 'running' || ((exercise || race) && engine.state === 'ready');
+  // A restarted snippet stays the same snippet; "next test" moves on to another.
+  if (kept || (track?.kind === 'code' && !exercise)) repeatTest();
   else void newTest();
+  if (root.dataset.motion !== 'reduced') $('#restart svg').animate({ transform: ['rotate(0)', 'rotate(-360deg)'] }, { duration: 600, easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)' });
   focusInput();
 }
 
@@ -172,6 +211,8 @@ function showResults(summary: Summary): void {
   countUp($('[data-result=wpm]'), summary.wpm);
   celebrate(record);
   void showReport(summary, analysis);
+  // Only a text dealt from a seed can be dealt again for somebody else.
+  $('#challenge').hidden = Boolean(track || exercise) || config.mode === 'custom' || summary.wpm < 0.5;
   shown = { summary, test: describeTest() };
   // A test abandoned before the first right key says nothing.
   if (summary.correct) {
@@ -237,6 +278,20 @@ function showDeltas(summary: Summary): boolean {
   const target = Math.max(wpm, record);
   const short = record - wpm;
   $('#goal').textContent = exercise ? 'put it to work' : short > 0 && short <= 10 ? `only ${short} wpm off your best` : target ? `can you beat ${target} wpm?` : 'warm-up done';
+  if (track?.kind === 'lesson') {
+    // Once a lesson is learnt, the way on becomes the main button and Enter follows it.
+    const passed = summary.accuracy >= 95;
+    $('.next-steps').toggleAttribute('data-passed', passed);
+    $('#next').classList.toggle('step-main', !passed);
+    $('#onward').classList.toggle('step-main', passed);
+    $('#goal').textContent = passed ? 'one more round' : 'aim for 95% accuracy';
+  }
+  if (race) {
+    const ahead = wpm - race.wpm;
+    best.hidden = false;
+    best.textContent = ahead > 0 ? `you beat your friend by ${ahead}` : ahead ? `${-ahead} behind your friend` : 'level with your friend';
+    best.classList.toggle('text-accent', ahead > 0);
+  }
   lastRuns.set(kind, summary);
   if (wpm <= record) return false;
   bests.set(kind, wpm);
@@ -247,7 +302,8 @@ function showDeltas(summary: Summary): boolean {
 
 async function showReport(summary: Summary, analysis: Analysis): Promise<void> {
   const finished = engine;
-  const { targets } = analysis;
+  // A lesson keeps to the keys taught so far, which an exercise would not.
+  const targets = track?.kind === 'lesson' ? null : analysis.targets;
   suggested = [];
   $('#report').hidden = true;
   $('#tables').hidden = true;
@@ -279,7 +335,7 @@ async function showReport(summary: Summary, analysis: Analysis): Promise<void> {
   const report = await loadReport().catch(() => undefined);
   if (!report || engine !== finished || results.hidden) return;
   report.renderReport({
-    analysis,
+    analysis: { ...analysis, targets },
     exercises: targets && { paragraph: paragraph.words, drill: drill.words },
     practised,
     language: config.language,
@@ -324,19 +380,25 @@ function readInput(): void {
     const typed = engine.active.typed.length;
     if (typed) engine.input('', now);
     else engine.back(now, lastInputType === 'deleteWordBackward');
+    showNext();
     syncInput();
     return;
   }
   const text = value.slice(SENTINEL.length);
   engine.input(text, now);
+  showNext();
   // With backspace off the engine keeps what was typed, so the field has to be put back.
   if (/\s/.test(text) || (!settings.backspace && text !== engine.active.typed.join(''))) syncInput();
 }
 
-/** Enter ends a line of code. Anywhere else it does nothing. */
-function atLineEnd(): boolean {
+/**
+ * Enter ends a line of code. It also counts as the space after a finished word, because a long
+ * line may wrap on a narrow screen and then looks like two. Anywhere else it does nothing.
+ */
+function takesEnter(): boolean {
+  if (!engine.words[0].lead || !engine.active?.typed.length) return false;
   const next = engine.words[engine.index + 1];
-  return Boolean(engine.active?.typed.length && (engine.words[0].lead ? !next || next.lead : false));
+  return !next || Boolean(next.lead) || engine.active.typed.length >= engine.active.target.length;
 }
 
 function syncInput(): void {
@@ -346,7 +408,7 @@ function syncInput(): void {
 let lastInputType = '';
 input.addEventListener('beforeinput', (event) => {
   lastInputType = event.inputType;
-  if (/^insert(LineBreak|Paragraph)/.test(event.inputType) && track && !atLineEnd()) event.preventDefault();
+  if (/^insert(LineBreak|Paragraph)/.test(event.inputType) && track && !takesEnter()) event.preventDefault();
   if (!settings.backspace && event.inputType.startsWith('delete')) event.preventDefault();
   if (/^insertFrom(Paste|Drop|Yank)|^insertReplacementText|^history/.test(event.inputType)) event.preventDefault();
 });
@@ -360,7 +422,7 @@ input.addEventListener('compositionend', () => readInput());
 input.addEventListener('keydown', (event) => {
   // The caret must stay at the end of the hidden field.
   if (/^(Arrow|Home|End|Page)/.test(event.key) || (event.key.toLowerCase() === 'a' && (event.metaKey || event.ctrlKey))) event.preventDefault();
-  if (event.key === 'Enter' && !event.isComposing && !(track && atLineEnd())) event.preventDefault();
+  if (event.key === 'Enter' && !event.isComposing && !(track && takesEnter())) event.preventDefault();
 });
 input.addEventListener('focus', () => {
   input.setSelectionRange(input.value.length, input.value.length);
@@ -400,17 +462,19 @@ document.addEventListener('keydown', (event) => {
   if (event.metaKey || event.ctrlKey || event.altKey) return;
   const target = event.target as HTMLElement;
   // Tab restarts from the passage and the results. Shift+Tab, and Tab on any control, still move focus.
-  if (event.key === 'Tab' && !event.shiftKey && (target === input || target === results || target === document.body)) {
+  if (tabRestarts(event, input, results)) {
     event.preventDefault();
-    // Programmers reach for Tab at the start of a line; it must not throw their run away. Escape still restarts.
-    if (track?.kind === 'code' && engine.state === 'running') return;
     if (!event.repeat) restart();
     return;
   }
   if (!results.hidden) {
     // Ignore the tail of the typing burst that ended the test.
     const settled = performance.now() - finishedAt > 500;
-    if (event.key === 'Enter' && target === results && settled) void newTest();
+    if (event.key === 'Enter' && target === results && settled) {
+      const onward = document.querySelector<HTMLElement>('.next-steps[data-passed] #onward');
+      if (onward) onward.click();
+      else void newTest();
+    }
     if (event.key === ' ' && !settled) event.preventDefault();
     return;
   }
@@ -513,7 +577,7 @@ $('#restart').addEventListener('click', restart);
 track?.connect?.(() => void newTest().then(focusInput));
 document.querySelector('#next')?.addEventListener('click', () => void newTest().then(focusInput));
 $('#fix-keys').addEventListener('click', () => startExercise('paragraph'));
-$('#again').addEventListener('click', () => {
+document.querySelector('#again')?.addEventListener('click', () => {
   repeatTest();
   focusInput();
 });
@@ -524,6 +588,18 @@ function report(button: HTMLElement, label: string, outcome: string): void {
   text.textContent = outcome;
   setTimeout(() => (text.textContent = label), 1600);
 }
+$('#challenge').addEventListener('click', async () => {
+  if (!shown) return;
+  const wpm = Math.min(999, Math.max(1, Math.round(shown.summary.wpm)));
+  const url = new URL('/', location.origin);
+  writeConfig(config, url.searchParams);
+  url.searchParams.set('race', writeRace({ ...deal, wpm }));
+  const text = `I typed ${wpm} wpm. Can you beat me on the same text?`;
+  // Phones have a share sheet; elsewhere a link to paste is quicker.
+  if (touch && navigator.share) return void navigator.share({ text, url: url.href }).catch(() => undefined);
+  const copied = await navigator.clipboard.writeText(`${text} ${url.href}`).then(() => true, () => false);
+  report($('#challenge'), 'challenge a friend', copied ? 'link copied' : 'copy failed');
+});
 $('#copy-result').addEventListener('click', async () => {
   if (!shown) return;
   const result = shown;

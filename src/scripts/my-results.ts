@@ -1,4 +1,5 @@
 import { $ } from './dom';
+import { makeBackup, restoreBackup } from './backup';
 import { clearRuns, readRuns, type Run } from './history';
 import { initShell } from './shell';
 
@@ -46,6 +47,8 @@ function fillFilter(): void {
 function render(): void {
   $('#no-runs').hidden = runs.length > 0;
   $('#runs').hidden = !runs.length;
+  $('#delete-runs').hidden = !runs.length;
+  $('#export-runs').hidden = !runs.length;
   if (!runs.length) return;
   const list = chosen();
   const game = list.some(isGame);
@@ -163,10 +166,22 @@ $('#more-runs').addEventListener('click', () => {
 });
 $('#export-runs').addEventListener('click', () => {
   const link = document.createElement('a');
-  link.href = URL.createObjectURL(new Blob([JSON.stringify(runs, null, 2)], { type: 'application/json' }));
-  link.download = 'typingturbo-results.json';
+  link.href = URL.createObjectURL(new Blob([makeBackup()], { type: 'application/json' }));
+  link.download = 'typingturbo-backup.json';
   link.click();
   setTimeout(() => URL.revokeObjectURL(link.href), 10_000);
+});
+const picker = $<HTMLInputElement>('#backup-file');
+$('#import-runs').addEventListener('click', () => picker.click());
+picker.addEventListener('change', async () => {
+  const file = picker.files?.[0];
+  picker.value = ''; // the same file can be chosen again
+  if (!file) return;
+  const added = restoreBackup(await file.text().catch(() => ''));
+  $('#backup-note').textContent = added === undefined ? 'That file is not a TypingTurbo backup.' : added ? `${added} ${added === 1 ? 'result' : 'results'} restored.` : 'Everything in that file is already here.';
+  runs = readRuns();
+  fillFilter();
+  render();
 });
 const remove = $('#delete-runs');
 const arm = (armed: boolean): void => {

@@ -34,9 +34,9 @@ main[data-scroll] { overflow: hidden auto; scrollbar-width: thin; scrollbar-colo
 .guide dt { font-weight: 700; }
 .guide dd { color: color-mix(in srgb, var(--fg) 88%, transparent); }
 
-/* Code keeps its lines. A line too long for the screen wraps under its own indentation. */
-.passage[data-code] { --size: calc(var(--type-size) * 0.69); --lines: 8; }
-.line { padding-left: calc(var(--indent) * 1ch); margin-top: calc(var(--blank) * var(--type-leading) * 1em); }
+/* Code keeps its lines: the text shrinks a little to fit the longest one. On a phone, what still wraps hangs further in, so it cannot pass for a new line. */
+.passage[data-code] { --full: calc(var(--type-size) * 0.69); --size: max(min(var(--full), 0.95rem), min(var(--full), calc(var(--column) / ((var(--columns, 60) + 1.5) * 0.625)))); --lines: 8; }
+.line { text-indent: -2ch; padding-left: calc((var(--indent) + 2) * 1ch); margin-top: calc(var(--blank) * var(--type-leading) * 1em); }
 
 .week { display: flex; flex-wrap: wrap; gap: 1rem 1.8rem; margin-top: 1.6rem; }
 .week li { display: grid; min-width: 2.6rem; padding-bottom: 0.4rem; border-bottom: 3px solid var(--color-line); }
@@ -45,11 +45,12 @@ main[data-scroll] { overflow: hidden auto; scrollbar-width: thin; scrollbar-colo
 .week strong { font-variant-numeric: tabular-nums; }
 
 @media (max-width: 1023px) {
-  :root:has(main[data-scroll]) .artwork { opacity: calc(var(--user-art-opacity, 1) * 0.25); }
-  main[data-scroll] ~ footer { display: none; }
+  :root:has(main[data-scroll='']) .artwork, [data-reading] .artwork { opacity: calc(var(--user-art-opacity, 1) * 0.25); }
+  main[data-scroll=''] ~ footer { display: none; }
+  [data-reading] footer { visibility: hidden; }
 }
 @media (max-width: 767px) {
-  .passage[data-code] { --size: calc(var(--type-size) * 0.75); --lines: 7; }
+  .passage[data-code] { --full: calc(var(--type-size) * 0.75); --lines: 7; }
 }
 /* The daily passage is long, so more of it stays in view. */
 [data-track='daily'] .passage { --lines: 5; }
@@ -61,3 +62,102 @@ main[data-scroll] { overflow: hidden auto; scrollbar-width: thin; scrollbar-colo
 .with-icons :is(a, button):hover > svg { transform: scale(1.12) rotate(-4deg); }
 /* Mixed with the text colour, so every tint stays legible on light and dark themes. */
 .language-icon { flex: none; color: color-mix(in srgb, var(--brand) 78%, var(--fg)); font-family: var(--font-sans); font-weight: 800; }
+
+/* Home: the first screen holds the test and nothing else, apart from one quiet line at its foot. */
+[data-scroll='home'] .first-screen { display: flex; flex-direction: column; min-height: calc(100dvh - 5rem - min(6.5vh, 5rem)); }
+@media (max-width: 767px) { [data-scroll='home'] .first-screen { min-height: calc(100dvh - 4rem - min(6.5vh, 5rem)); } }
+[data-artwork='hidden'] [data-scroll='home'] .first-screen { padding-top: 9vh; }
+.cue { align-self: flex-start; margin-top: auto; padding: 1rem 0 2rem; font-size: 0.82rem; color: var(--muted); }
+.cue:hover { color: var(--accent); }
+[data-results] [data-scroll='home'] :is(.cue, .below) { display: none; }
+.below :is(p, dd, .notes li) a:not(.inline-links a) { text-decoration: underline 1px; text-underline-offset: 0.25em; }
+.below :is(p, dd, .notes li) a:hover { color: var(--accent); }
+.speeds { display: grid; gap: 0.6rem; margin-top: 0.9rem; }
+.speeds div { display: grid; grid-template-columns: 9.5rem 1fr; gap: 1rem; }
+.speeds dt { color: var(--accent); }
+@media (max-width: 479px) { .speeds div { grid-template-columns: 1fr; gap: 0; } }
+
+/* Lessons: the course */
+.course { display: flex; flex-wrap: wrap; align-items: center; gap: 1.2rem 2.2rem; margin-top: 1.8rem; }
+.course-progress { flex: 1 1 14rem; max-width: 22rem; font-size: 0.88rem; color: var(--muted); }
+.course-progress strong { font-family: var(--font-sans); font-size: 1.5rem; font-weight: 800; color: var(--fg); }
+.course-progress div { height: 4px; margin-top: 0.5rem; border-radius: 2px; background: var(--color-line); overflow: hidden; }
+.course-progress i { display: block; height: 100%; background: var(--accent); transform: scaleX(0); transform-origin: left; transition: transform 1s cubic-bezier(0.2, 0.8, 0.2, 1) 0.3s; }
+.lesson-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 14.5rem), 1fr)); gap: 1rem; margin-top: 2.2rem; }
+.lesson-list li { animation: rise 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) calc(var(--n) * 55ms) backwards; }
+.lesson-list a { position: relative; display: grid; align-content: start; height: 100%; padding: 1.1rem 1.1rem 1rem; border-radius: 8px; background: color-mix(in srgb, var(--fg) 5%, var(--bg)); transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1), background 0.35s ease, box-shadow 0.35s ease; }
+.lesson-list a:hover, .lesson-list a:focus-visible { transform: translateY(-4px); background: color-mix(in srgb, var(--accent) 10%, var(--bg)); box-shadow: 0 0.8rem 2rem rgb(0 0 0 / 0.22); }
+.lesson-list strong { margin-top: 1rem; padding-right: 2rem; font-family: var(--font-sans); font-size: 1.05rem; font-weight: 800; line-height: 1.35; }
+.lesson-list small { margin-top: 0.15rem; font-size: 0.78rem; line-height: 1.5; color: var(--muted); }
+.lesson-list [data-done] small { color: var(--accent); }
+.lesson-number { position: absolute; right: 1.1rem; bottom: 1rem; display: grid; place-items: center; width: 1.6rem; height: 1.6rem; font-family: var(--font-sans); font-size: 0.95rem; font-weight: 800; color: var(--muted); }
+.lesson-number > * { grid-area: 1 / 1; }
+.lesson-number svg { display: none; width: 1.05rem; color: var(--bg); }
+.lesson-number path { stroke-dasharray: 1; animation: draw 0.5s ease-out calc(var(--n) * 55ms + 0.4s) backwards; }
+[data-done] .lesson-number { border-radius: 50%; background: var(--accent); }
+[data-done] .lesson-number span { display: none; }
+[data-done] .lesson-number svg { display: block; }
+.mini-keys { width: 100%; }
+.mini-keys rect { fill: color-mix(in srgb, var(--fg) 9%, transparent); }
+.mini-keys .known { fill: color-mix(in srgb, var(--fg) 32%, transparent); }
+.mini-keys .new { fill: var(--accent); }
+.lesson-list a:is(:hover, :focus-visible) .new { animation: key-wave 1.3s ease-in-out calc(var(--i) * 90ms) infinite; }
+@keyframes key-wave { 0%, 45%, 100% { transform: none; } 20% { transform: translateY(2.5px); opacity: 0.55; } }
+
+/* Lessons: one lesson */
+.lesson-steps { display: flex; align-items: center; gap: 5px; margin-top: 0.9rem; font-size: 0.82rem; color: var(--muted); }
+.lesson-steps a { position: relative; width: clamp(0.9rem, 2.2vw, 1.9rem); padding-block: 0.6rem; }
+.lesson-steps a::before, .lesson-steps a::after { content: ''; position: absolute; inset: calc(50% - 2px) 0; border-radius: 2px; background: color-mix(in srgb, var(--fg) 20%, transparent); transition: background 0.3s ease, transform 0.35s ease-out; }
+.lesson-steps a::after { background: var(--accent); transform: scaleX(0); transform-origin: left; }
+.lesson-steps a:hover::before { background: var(--fg); }
+.lesson-steps [data-done]:not([aria-current])::before { background: color-mix(in srgb, var(--accent) 60%, var(--bg)); }
+.lesson-steps [aria-current] { width: clamp(3rem, 7vw, 6rem); }
+.lesson-steps [aria-current]::after { transform: scaleX(var(--p, 0)); }
+[data-results] .lesson-steps [aria-current]::after { transform: none; }
+.lesson-steps span { margin-left: 0.8rem; white-space: nowrap; }
+
+.lesson-keys { --key: min(3.1rem, 5vh, calc((100vw - 2 * var(--gutter)) / 14)); margin-top: 0.8rem; }
+.lesson-keys .keyboard { --key: inherit; }
+.lesson-keys .key { position: relative; box-shadow: inset 0 -2px 0 color-mix(in srgb, var(--fg) 12%, transparent); }
+.lesson-keys .key[data-unused] { opacity: 0.4; }
+.lesson-keys .key[data-new] { box-shadow: inset 0 -2px 0 var(--accent); color: var(--accent); font-weight: 700; }
+.lesson-keys .key[data-shift] { width: calc(var(--key) * 1.25 - 4px); }
+.lesson-keys .key[data-bump]::before { content: ''; position: absolute; bottom: 18%; width: 26%; height: 2px; border-radius: 1px; background: currentColor; opacity: 0.6; }
+.lesson-keys .key[data-next] { background: var(--accent); color: var(--bg); font-weight: 700; opacity: 1; box-shadow: 0 0 1.1rem color-mix(in srgb, var(--accent) 45%, transparent); }
+/* Before the first key, the new ones take turns breathing. */
+:root:not([data-running]) .lesson-keys .key[data-new]:not([data-next]) { animation: breathe 3.2s ease-in-out calc(var(--i) * 0.22s) infinite; }
+@keyframes breathe { 0%, 60%, 100% { background-color: color-mix(in srgb, var(--fg) 5%, var(--bg)); } 25% { background-color: color-mix(in srgb, var(--accent) 30%, var(--bg)); } }
+.lesson-keys .key[data-pressed] { animation: press 0.28s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.lesson-keys .key[data-pressed]::after { content: ''; position: absolute; inset: 0; border: 2px solid var(--accent); border-radius: inherit; pointer-events: none; opacity: 0; animation: ripple 0.28s ease-out; }
+.lesson-keys .key[data-wrong] { animation: slip 0.32s ease; }
+@keyframes press { 35% { transform: translateY(3px) scale(0.95); } }
+@keyframes ripple { from { opacity: 0.8; } to { opacity: 0; transform: scale(1.5); } }
+@keyframes slip { 0%, 60% { background: var(--error); color: var(--bg); } 25% { transform: translateX(-3px); } 55% { transform: translateX(3px); } }
+
+.hands { display: flex; justify-content: space-between; align-items: flex-end; width: calc(var(--key) * 10.6 + 40px); max-width: 100%; height: min(4.2rem, 7.5vh); margin-top: 0.6rem; }
+.hands p { align-self: center; font-size: 0.85rem; text-align: center; color: var(--muted); }
+.hand { display: flex; align-items: flex-end; gap: 5px; height: 100%; mask-image: linear-gradient(#000 35%, transparent); }
+.hand i { width: calc(var(--key) * 0.52); height: 78%; border-radius: 99px 99px 0 0; background: color-mix(in srgb, var(--fg) 20%, var(--bg)); transition: transform 0.22s cubic-bezier(0.2, 0.8, 0.2, 1), background 0.18s ease; }
+.hand [data-finger$='little'] { height: 58%; }
+.hand [data-finger$='middle'] { height: 88%; }
+.hand [data-finger='thumb'] { height: 36%; margin-inline: 4px; }
+.hand [data-next] { background: var(--accent); transform: translateY(-12%); }
+[data-results] .lesson-keys { display: none; }
+[data-track='lesson'] .passage { --size: calc(var(--type-size) * 0.85); --lines: 2; }
+.next-steps[data-passed] #onward { order: -1; }
+.step:not(.step-main) kbd { display: none; }
+.finger-list { display: flex; flex-wrap: wrap; gap: 0.7rem 1.8rem; margin-top: 1.2rem; }
+.finger-list div { display: flex; align-items: center; gap: 0.7rem; }
+.finger-list dt { display: flex; gap: 4px; }
+.finger-list dd { font-size: 0.85rem; color: var(--muted); }
+.finger-list kbd { display: grid; place-items: center; min-width: 2rem; height: 2rem; border-radius: 4px; background: color-mix(in srgb, var(--accent) 16%, var(--bg)); box-shadow: inset 0 -2px 0 var(--accent); font-family: inherit; font-weight: 700; color: var(--accent); }
+/* A phone's own keyboard is already on screen. */
+@media (pointer: coarse) { .lesson-keys { display: none; } }
+.line .word { text-indent: 0; }
+@media (max-width: 599px) {
+  .lesson-list { gap: 0.6rem; }
+  .lesson-list a { grid-template-columns: 7.5rem 1fr; column-gap: 1rem; align-content: center; padding: 0.8rem 3rem 0.8rem 0.8rem; }
+  .lesson-list .mini-keys { grid-row: 1 / span 2; align-self: center; }
+  .lesson-list strong { align-self: end; margin-top: 0; padding-right: 0; }
+  .lesson-number { right: 0.9rem; bottom: calc(50% - 0.8rem); }
+}

@@ -1,35 +1,43 @@
 ---
 import { pagePath } from '../config/site';
+import GameIcon from './GameIcon.astro';
 import Icon from './Icon.astro';
 const path = pagePath(Astro.url);
 // The custom panel belongs to the typing test, which the theme pages also show.
 const onTest = path === '/' || path.startsWith('/theme/');
 const sections = [
-  { name: 'Programming', href: '/programming-typing-test', inside: path.endsWith('-typing-test') },
-  { name: 'Daily challenge', href: '/daily-typing-challenge', inside: path === '/daily-typing-challenge' },
-  { name: 'Typing games', href: '/typing-games', inside: path.startsWith('/typing-games') },
-];
-sections.push({ name: 'My results', href: '/my-results', inside: path === '/my-results' });
-const item = 'block w-full px-4 py-2.5 text-left hover:text-accent';
+  { name: 'Typing games', note: 'bubbles, races and more', href: '/typing-games', inside: path.startsWith('/typing-games') },
+  { name: 'Daily challenge', note: 'one hard passage a day', icon: 'calendar', href: '/daily-typing-challenge', inside: path === '/daily-typing-challenge' },
+  { name: 'Typing lessons', note: 'learn to type without looking', icon: 'book', href: '/typing-lessons', inside: path.startsWith('/typing-lessons') },
+  { name: 'Programming', note: 'real code in 20 languages', icon: 'code', href: '/programming-typing-test', inside: path.endsWith('-typing-test') },
+  { name: 'My results', note: 'every run you have saved', icon: 'chart', href: '/my-results', inside: path === '/my-results' },
+] as const;
 ---
 <header class="chrome relative z-20 flex h-16 items-center px-(--gutter) md:h-20">
-  <a href="/" class="flex items-center gap-2 sm:gap-3 md:gap-4" aria-label="TypingTurbo home">
-    <svg class="h-4 w-7 max-[359px]:hidden" viewBox="0 0 28 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M1.500 15 8 1M10.500 15 17 1M19.500 15 26 1" /></svg>
-    <span class="font-sans text-[1.15rem] min-[420px]:text-[1.35rem] font-extrabold tracking-[-0.02em] md:text-[1.65rem]">TypingTurbo</span>
+  <a href="/" class="logo flex items-center gap-2 sm:gap-3 md:gap-4" aria-label="TypingTurbo home">
+    <svg class="h-4 w-7 max-[479px]:hidden" viewBox="0 0 28 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M1.500 15 8 1" /><path d="M10.500 15 17 1" /><path d="M19.500 15 26 1" /></svg>
+    <span class="font-sans text-[1.15rem] min-[420px]:text-[1.35rem] font-extrabold tracking-[-0.02em] md:text-[1.65rem]">{[...'TypingTurbo'].map((letter, i) => <span class="logo-letter" style={`--i:${i}`}>{letter}</span>)}</span>
   </a>
   <nav class="ml-3 flex items-center gap-7 min-[380px]:ml-5 text-[0.94rem] md:ml-11 md:gap-9" aria-label="Main">
     <a class="hidden hover:text-accent sm:block" href="/" aria-current={onTest ? 'page' : undefined}>test</a>
     <div class="relative" id="more">
-      <button type="button" class="flex items-center gap-2 py-2 hover:text-accent" aria-expanded="false" aria-controls="more-menu">more <Icon name="chevron" class="h-4 w-4" /></button>
-      <ul id="more-menu" hidden class="absolute top-full left-0 w-64 bg-bg py-2 shadow-[0_0_0_1px_var(--color-line)]">
-        {sections.map(({ name, href, inside }) => <li><a class:list={[item, inside && 'text-accent']} href={href} aria-current={path === href ? 'page' : undefined}>{name}</a></li>)}
-        <li>{onTest ? <button type="button" data-open="custom" class={item}>Custom test</button> : <a class={item} href="/#custom">Custom test</a>}</li>
+      <button type="button" class="more-button" aria-expanded="false" aria-controls="more-menu"><GameIcon id="bubble-pop" /><span>games<span class="max-sm:sr-only"> &amp; more</span></span><Icon name="chevron" class="h-4 w-4 max-[479px]:hidden" /></button>
+      <ul id="more-menu" hidden>
+        {sections.map((section) => (
+          <li><a class:list={[section.inside && 'text-accent']} href={section.href} aria-current={path === section.href ? 'page' : undefined}>
+            {'icon' in section ? <Icon name={section.icon} /> : <GameIcon id="bubble-pop" />}
+            <span><strong>{section.name}</strong><small id={section.href === '/daily-typing-challenge' ? 'daily-note' : undefined}>{section.note}</small></span>
+          </a></li>
+        ))}
+        <li>{onTest
+          ? <button type="button" data-open="custom"><Icon name="pencil" /><span><strong>Custom test</strong><small>type your own text</small></span></button>
+          : <a href="/#custom"><Icon name="pencil" /><span><strong>Custom test</strong><small>type your own text</small></span></a>}</li>
       </ul>
     </div>
   </nav>
   <div class="-mr-2 ml-auto flex items-center md:gap-1.5">
     <button type="button" class="icon-button" data-open="gallery" aria-label="Themes" title="Themes"><Icon name="palette" /></button>
-    <button type="button" class="icon-button toggle max-[379px]:hidden" id="sound" aria-label="Key sounds" aria-pressed="false" title="Key sounds"><Icon name="sound" /></button>
+    <button type="button" class="icon-button toggle max-[379px]:hidden" id="sound" aria-label="Key sounds" aria-pressed="true" title="Key sounds"><Icon name="sound" /></button>
     <button type="button" class="icon-button" data-open="settings" aria-label="Settings" title="Settings"><Icon name="settings" /></button>
     <button type="button" class="icon-button max-md:hidden" id="fullscreen" aria-label="Fullscreen" title="Fullscreen"><Icon name="fullscreen" /></button>
   </div>

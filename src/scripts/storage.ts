@@ -2,7 +2,7 @@ import { cleanSettings, HISTORY_KEY, STORAGE_KEY, type Settings } from '../confi
 import type { DailyResult } from '../engine/Daily';
 
 /** Everything the site remembers, apart from the list of finished runs in history.ts. It lives in this browser only and is never sent anywhere. */
-interface Saved {
+export interface Saved {
   /** Only what the user changed, so new defaults still reach everyone else. */
   settings: Partial<Settings>;
   theme?: string;
@@ -16,13 +16,16 @@ interface Saved {
 
 /** Tolerates missing, blocked or damaged storage: the site then simply starts fresh. */
 export function readSaved(): Saved {
-  let raw: Record<string, unknown> = {};
   try {
-    const parsed: unknown = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '{}');
-    if (parsed && typeof parsed === 'object') raw = parsed as typeof raw;
+    return cleanSaved(JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '{}'));
   } catch {
-    // Private windows may refuse access.
+    return cleanSaved({}); // private windows may refuse access
   }
+}
+
+/** Keeps only what is valid, whether it comes from this browser or from a backup file. */
+export function cleanSaved(value: unknown): Saved {
+  const raw = (value && typeof value === 'object' ? value : {}) as Record<string, unknown>;
   const daily = raw.daily && typeof raw.daily === 'object' ? Object.entries(raw.daily as Record<string, DailyResult>) : [];
   const bests = raw.bests && typeof raw.bests === 'object' ? Object.entries(raw.bests) : [];
   return {

@@ -1,0 +1,49 @@
+---
+import LessonKeys from '../../components/LessonKeys.astro';
+import MorePages from '../../components/MorePages.astro';
+import Stage from '../../components/Stage.astro';
+import { FINGERS } from '../../engine/Lesson';
+import { LESSONS, lessonPath, type Lesson } from '../../config/lessons';
+import { DEFAULT_THEME_ID, findTheme } from '../../config/themes';
+import MainLayout from '../../layouts/MainLayout.astro';
+export function getStaticPaths() {
+  return LESSONS.map((lesson) => ({ params: { lesson: lesson.id }, props: { lesson } }));
+}
+interface Props { lesson: Lesson }
+const { lesson } = Astro.props;
+const theme = findTheme(DEFAULT_THEME_ID)!;
+const number = LESSONS.indexOf(lesson) + 1;
+const next = LESSONS[number];
+const fingers = FINGERS.map(([name, keys]) => ({ name, keys: [...lesson.keys].filter((key) => keys.includes(key)) })).filter(({ keys }) => keys.length);
+---
+<MainLayout
+  title={`${lesson.name}: typing lesson ${number} of ${LESSONS.length} | TypingTurbo`}
+  description={`Learn to touch type, lesson ${number}: ${lesson.name}. See which finger takes each key and practise it with real words. Free, no account.`}
+  theme={theme}
+  canonical={lessonPath(lesson.id)}
+  preview="lessons"
+  trail={[['Typing lessons', '/typing-lessons'], [lesson.name, lessonPath(lesson.id)]]}
+>
+  <Stage theme={theme} track="lesson" lead={[]} counter="" next={next ? { name: next.name, href: lessonPath(next.id) } : { name: 'Take a real test', href: '/' }}>
+    <Fragment slot="top">
+      <h1 class="page-title chrome chrome-hide">{lesson.name}</h1>
+      <nav class="lesson-steps" id="lesson-steps" aria-label="Lessons">
+        {LESSONS.map((l, i) => <a href={lessonPath(l.id)} data-step={l.id} title={l.name} aria-label={`Lesson ${i + 1}: ${l.name}`} aria-current={l === lesson ? 'page' : undefined}></a>)}
+        <span>lesson {number} of {LESSONS.length}</span>
+      </nav>
+    </Fragment>
+    <LessonKeys slot="under" lesson={lesson} />
+    <section class="below">
+      <h2>where your fingers go</h2>
+      <p>{lesson.intro}</p>
+      {fingers.length > 0 && <dl class="finger-list">{fingers.map(({ name, keys }) => <div><dt>{keys.map((key) => <kbd>{key}</kbd>)}</dt><dd>{name}</dd></div>)}</dl>}
+      <ul class="notes">{lesson.tips.map((tip) => <li>{tip}</li>)}</ul>
+      <p>Repeat the lesson until you reach 95% accuracy without looking down, then move on. The words change each time.</p>
+    </section>
+    <nav class="below" aria-label="All lessons">
+      <h2>all lessons</h2>
+      <p class="inline-links">{LESSONS.map((l) => <a href={lessonPath(l.id)} aria-current={l === lesson ? 'page' : undefined} class:list={[l === lesson && 'text-accent']}>{l.name}</a>)}</p>
+    </nav>
+    <MorePages />
+  </Stage>
+</MainLayout>

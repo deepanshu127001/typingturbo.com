@@ -1,6 +1,8 @@
+import { dayKey } from '../engine/Daily';
 import { $, $$, root } from './dom';
 import { previewSound, settings, updateSettings } from './preferences';
 import { canFullscreen, keepFullscreen, toggleFullscreen } from './fullscreen';
+import { readSaved } from './storage';
 import './theme';
 
 /** What the header and panels need to know about the page they sit on. */
@@ -45,6 +47,8 @@ export function initShell(page: Host): void {
     dialog.addEventListener('close', () => host.refocus?.(true));
   }
   moreButton.addEventListener('click', () => {
+    const today = readSaved().daily[dayKey(new Date())];
+    $('#daily-note').textContent = today ? `done today: ${today.wpm} wpm` : "today's passage is waiting";
     moreMenu.hidden = !moreMenu.hidden;
     moreButton.setAttribute('aria-expanded', String(!moreMenu.hidden));
   });
@@ -69,11 +73,27 @@ export function initShell(page: Host): void {
   for (const id of ['#sound', '#artwork-toggle', '#fullscreen']) {
     $(id).addEventListener('click', (event) => event.detail && !touch && host.refocus?.(false));
   }
+  // On the home page the artwork steps back once someone scrolls down to read.
+  const main = $('main');
+  if (main.dataset.scroll === 'home') main.addEventListener('scroll', () => root.toggleAttribute('data-reading', main.scrollTop > 80), { passive: true });
   document.addEventListener('pointermove', wakeCursor, { passive: true });
 
   // Decoration waits until the page is ready to use.
   const later = window.requestIdleCallback ?? ((task: () => void) => setTimeout(task, 400));
   later(() => void loadScene().then(({ startScene }) => startScene(), () => undefined));
+}
+
+/** The control last pressed with a mouse or finger. */
+let clicked: Element | null = null;
+document.addEventListener('pointerdown', (event) => (clicked = (event.target as Element).closest('button, a, select, summary')), { capture: true, passive: true });
+
+/** Tab restarts from the page itself or from a control that was clicked. Reached by keyboard, a control keeps Tab for moving on. */
+export function tabRestarts(event: KeyboardEvent, ...own: Element[]): boolean {
+  if (event.key !== 'Tab' || event.shiftKey) return false;
+  const target = event.target as Element;
+  if (target === document.body || target === clicked || own.includes(target)) return true;
+  clicked = null;
+  return false;
 }
 
 const loadScene = () => import('./scene');

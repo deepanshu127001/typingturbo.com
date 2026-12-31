@@ -26,11 +26,14 @@ const theme = findTheme(DEFAULT_THEME_ID)!;
         </table>
         <button type="button" class="text-action mt-4 text-[0.94rem]" id="more-runs">show more</button>
       </section>
-      <div class="mt-10 flex flex-wrap gap-x-8 text-[0.94rem]">
-        <button type="button" class="text-action" id="export-runs">download as a file</button>
-        <button type="button" class="text-action" id="delete-runs">delete all results</button>
-      </div>
     </div>
+    <div class="mt-10 flex flex-wrap gap-x-8 text-[0.94rem]">
+      <button type="button" class="text-action" id="export-runs" hidden>download a backup</button>
+      <button type="button" class="text-action" id="import-runs">restore a backup</button>
+      <button type="button" class="text-action" id="delete-runs" hidden>delete all results</button>
+      <input type="file" id="backup-file" accept=".json,application/json" hidden aria-label="Backup file" />
+    </div>
+    <p class="mt-4 text-sm text-muted" id="backup-note" role="status">Clearing your browser erases these results. A backup brings them back, here or in another browser.</p>
     <MorePages />
   </Frame>
 </MainLayout>

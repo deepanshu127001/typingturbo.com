@@ -76,7 +76,7 @@ export const THEMES: readonly Theme[] = [
   theme('sun-god', 'Sun God', 'anime', { background: '#151517', foreground: '#F4F4F5', muted: '#A8A6B6', accent: '#D2A8FF', imagePosition: '45% 50%', gradientStrength: 1.5, sound: 'marimba' }),
   theme('solo', 'Solo', 'anime', { background: '#151517', foreground: '#F4F4F5', muted: '#9590A6', accent: '#AE69FF', imagePosition: '60% 50%', gradientStrength: 1.5, sound: 'futuristic' }),
   theme('eclipse', 'Eclipse', 'anime', { background: '#161515', foreground: '#F4F4F5', muted: '#A8979F', accent: '#FF4747', error: '#FFB224', imagePosition: '35% 50%', gradientStrength: 1.5, sound: 'thock' }),
-  theme('moonfall', 'Moonfall', 'anime', { background: '#0B0D10', foreground: '#F4F4F5', muted: '#909DA2', accent: '#79EADB', imagePosition: '50% 50%', gradientStrength: 0.75, sound: 'piano' }),
+  theme('moonfall', 'Moonfall', 'anime', { background: '#0B0D10', foreground: '#F4F4F5', muted: '#909DA2', accent: '#79EADB', imagePosition: '50% 50%', gradientStrength: 0.75, sound: 'thock' }),
   theme('yellow-flash', 'Yellow Flash', 'anime', { background: '#0E0C09', foreground: '#F4F4F5', muted: '#A7A295', accent: '#FFC94A', gradientStrength: 1.2, sound: 'tack' }),
   theme('straw-hat', 'Straw Hat', 'anime', { background: '#0E0B09', foreground: '#F4F4F5', muted: '#A79B95', accent: '#FF8A4C', gradientStrength: 0.9, sound: 'bubbles' }),
   theme('three-blades', 'Three Blades', 'anime', { background: '#090E0A', foreground: '#F4F4F5', muted: '#95A79A', accent: '#6FD98A', gradientStrength: 1.05, sound: 'wood' }),

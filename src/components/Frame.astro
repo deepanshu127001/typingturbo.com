@@ -7,7 +7,7 @@ import ThemeGallery from './ThemeGallery.astro';
 interface Props {
   theme: Theme;
   /** The page has more below the first screen, so it scrolls. */
-  scroll?: boolean;
+  scroll?: boolean | 'home';
 }
 const { theme, scroll = false } = Astro.props;
 ---
@@ -15,7 +15,7 @@ const { theme, scroll = false } = Astro.props;
 <script is:inline>document.querySelector('.art').dataset.theme = document.documentElement.dataset.theme;</script>
 <div class="relative z-10 flex h-dvh flex-col pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]">
   <Header />
-  <main class="stage w-full min-h-0 flex-1 px-(--gutter) pt-[min(6.5vh,5rem)]" data-scroll={scroll ? '' : undefined}>
+  <main class="stage w-full min-h-0 flex-1 px-(--gutter) pt-[min(6.5vh,5rem)]" data-scroll={scroll === 'home' ? 'home' : scroll ? '' : undefined}>
     <div class="stage-column w-(--column)"><slot /></div>
   </main>
   <footer class="chrome absolute right-(--gutter) bottom-6 flex items-center gap-2">

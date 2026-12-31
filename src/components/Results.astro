@@ -1,7 +1,7 @@
 ---
 import Icon from './Icon.astro';
-interface Props { daily?: boolean }
-const { daily = false } = Astro.props;
+interface Props { daily?: boolean; next?: { name: string; href: string } }
+const { daily = false, next } = Astro.props;
 const details = [
   ['raw', 'raw wpm'], ['consistency', 'consistency'], ['duration', 'time'], ['keystrokes', 'keystrokes'],
   ['correct', 'correct'], ['incorrect', 'incorrect'], ['corrected', 'corrected'], ['extra', 'extra'], ['missed', 'missed'],
@@ -15,15 +15,17 @@ const bars = [['missed-keys', 'most missed keys'], ['slow-keys', 'slowest keys']
   </dl>
   <div class="next-steps">
     <button type="button" class="step step-main" id={daily ? 'again' : 'next'}>
-      <span><strong>{daily ? 'Try again' : 'Next test'}</strong><small id="goal"></small></span>
+      <span><strong>{daily ? 'Try again' : next ? 'Practise again' : 'Next test'}</strong><small id="goal"></small></span>
       <kbd>enter</kbd><Icon name="arrow" />
     </button>
     <button type="button" class="step" id="fix-keys" hidden>
       <Icon name="target" /><span><strong id="fix-title">Fix your weak keys</strong><small id="fix-note"></small></span>
     </button>
-    {!daily && <button type="button" class="step" id="again"><Icon name="restart" /><span><strong>Same text again</strong><small>beat this run</small></span></button>}
+    {next && <a class="step" id="onward" href={next.href}><span><strong>{next.name}</strong><small>{next.href === '/' ? 'all lessons done' : 'next lesson'}</small></span><kbd>enter</kbd><Icon name="arrow" /></a>}
+    {!daily && !next && <button type="button" class="step" id="again"><Icon name="restart" /><span><strong>Same text again</strong><small>beat this run</small></span></button>}
   </div>
   <div class="share-tools">
+    <button type="button" id="challenge" hidden><Icon name="send" /><span>challenge a friend</span></button>
     <button type="button" id="copy-result"><Icon name="copy" /><span>copy result</span></button>
     <span class="flex items-center gap-2">
       <button type="button" id="save-card"><Icon name="image" /><span>save image</span></button>
